@@ -31,7 +31,7 @@ def llm_configured():
 
 
 def local_llm_configured():
-    return bool(os.getenv("LOCAL_LLM_MODEL"))
+    return bool(os.getenv("LOCAL_LLM_MODEL", "").strip())
 
 
 @lru_cache(maxsize=1)
@@ -42,7 +42,7 @@ def local_generator(name=None):
     return AutoTokenizer.from_pretrained(name), AutoModelForSeq2SeqLM.from_pretrained(name)
 
 
-def ollama_generate(model, prompt, *, num_ctx=512, max_new_tokens=96):
+def ollama_generate(model, prompt, *, num_ctx=512, max_new_tokens=96, output_format=None):
     """Call the explicitly configured local server, not the hosted provider."""
     from urllib.parse import urlsplit
 
@@ -58,6 +58,7 @@ def ollama_generate(model, prompt, *, num_ctx=512, max_new_tokens=96):
         base + "/api/chat",
         json={"model": model, "messages": [{"role": "user", "content": prompt}],
               "stream": False, "keep_alive": "2m",
+              **({"format": output_format} if output_format else {}),
               "options": {"temperature": 0, "seed": 42, "repeat_penalty": 1.0,
                           "num_ctx": num_ctx, "num_predict": max_new_tokens}},
         timeout=float(os.getenv("OLLAMA_TIMEOUT_SECONDS", "90")),
@@ -92,7 +93,10 @@ def generate_grounded_answer(question, evidence):
                 return None
         if backend != "transformers":
             raise ValueError("LOCAL_LLM_BACKEND must be transformers or ollama")
-        tokenizer, model = local_generator()
+        try:
+            tokenizer, model = local_generator()
+        except OSError:
+            return None
         inputs = tokenizer(prompt, return_tensors="pt", truncation=True, max_length=input_limit)
         output = model.generate(**inputs, max_new_tokens=output_limit, do_sample=False)
         return tokenizer.decode(output[0], skip_special_tokens=True).strip()

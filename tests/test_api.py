@@ -21,7 +21,12 @@ def test_patient_doctor_document_workflow():
         doctor = User(email="test.doctor@prototype.test", name="Test Doctor", role="doctor", password_hash=hasher.hash("SyntheticPassword!2026"))
         db.add_all([patient, stranger, doctor])
         db.flush()
-        db.add(Appointment(patient_id=patient.id, doctor_id=doctor.id, starts_at=datetime.now(timezone.utc) + timedelta(days=1)))
+        appointment = Appointment(patient_id=patient.id, doctor_id=doctor.id, starts_at=datetime.now(timezone.utc) - timedelta(minutes=5))
+        db.add(appointment)
+        future = Appointment(patient_id=patient.id, doctor_id=doctor.id, starts_at=datetime.now(timezone.utc) + timedelta(days=1))
+        db.add(future)
+        db.flush()
+        access_id, future_id = appointment.id, future.id
         ids = (patient.id, stranger.id, doctor.id)
     client = TestClient(app)
 
@@ -55,6 +60,13 @@ def test_patient_doctor_document_workflow():
     assert client.get("/api/documents/" + document_id, headers=stranger_headers).status_code == 403
     query = {"question": "What was the hemoglobin result?"}
     assert client.post(f"/api/patients/{ids[0]}/ask", headers=stranger_headers, json=query).status_code == 403
+    assert client.get("/api/patients", headers=doctor_headers).json() == []
+    assert client.get("/api/documents/" + document_id, headers=doctor_headers).status_code == 403
+    assert client.post(f"/api/appointments/{future_id}/access", headers=patient_headers).status_code == 409
+    assert client.post(f"/api/appointments/{access_id}/access", headers=stranger_headers).status_code == 404
+    assert client.post(f"/api/appointments/{access_id}/access", headers=doctor_headers).status_code == 403
+    assert client.post(f"/api/appointments/{access_id}/access", headers=patient_headers).status_code == 200
+    assert client.get("/api/patients", headers=doctor_headers).json()[0]["id"] == ids[0]
     evidence = client.post(f"/api/patients/{ids[0]}/ask", headers=doctor_headers, json=query)
     assert evidence.status_code == 200, evidence.text
     assert evidence.json()["citations"][0]["document_id"] == document_id
@@ -69,7 +81,7 @@ def test_patient_doctor_document_workflow():
         db.flush()
         db.add(Appointment(patient_id=ids[0], doctor_id=other_doctor.id, starts_at=datetime.now(timezone.utc) + timedelta(days=1)))
     other_headers = auth("test.other.doctor@prototype.test")
-    assert client.get(f"/api/patients/{ids[0]}/summaries", headers=other_headers).json() == []
+    assert client.get(f"/api/patients/{ids[0]}/summaries", headers=other_headers).status_code == 403
     assert client.post(f"/api/summaries/{summary_id}/approve", headers=other_headers).status_code == 404
     assert client.post(f"/api/summaries/{summary_id}/approve", headers=doctor_headers).status_code == 200
     assert len(client.get(f"/api/patients/{ids[0]}/summaries", headers=patient_headers).json()) == 1
@@ -103,6 +115,9 @@ def test_patient_doctor_document_workflow():
     assert cancelled.json()["status"] == "cancelled"
     rebooked = client.post("/api/appointments", headers=patient_headers, json={"doctor_id": ids[2], "starts_at": slot["starts_at"]})
     assert rebooked.status_code == 200, rebooked.text
+    assert client.post(f"/api/appointments/{access_id}/access/revoke", headers=patient_headers).status_code == 200
+    assert client.post(f"/api/appointments/{access_id}/access", headers=patient_headers).status_code == 409
+    assert client.get("/api/documents/" + document_id, headers=doctor_headers).status_code == 403
     with SessionLocal.begin() as db:
         for item in db.scalars(select(Appointment).where(Appointment.doctor_id == ids[2], Appointment.patient_id == ids[0])):
             item.status = "cancelled"

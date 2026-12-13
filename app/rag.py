@@ -3,7 +3,8 @@ import os
 import re
 from collections import Counter
 
-from .ai import generate_grounded_answer, local_llm_configured, llm_configured
+from .ai import generate_grounded_answer, llm_configured
+from .evidence_validation import ADVICE, conflicting_measurements, validated_span
 
 
 STOP = {"a", "an", "and", "are", "as", "at", "be", "by", "did", "do", "for", "from", "has", "have", "in", "is", "it", "of", "on", "or", "the", "to", "was", "were", "what", "when", "which", "with", "result", "report", "recorded"}
@@ -62,6 +63,8 @@ def _bm25(question, chunks, limit):
 
 
 def answer(question, chunks, document_names, patient_id=None, mode=None, generate=False):
+    if ADVICE.search(question):
+        return {"answer": ABSTAIN, "citations": [], "retrieved": 0, "generation": "insufficient-evidence"}
     matches = retrieve(question, chunks, patient_id=patient_id, mode=mode)
     if not matches:
         return {"answer": ABSTAIN, "citations": [], "retrieved": 0}
@@ -84,18 +87,21 @@ def answer(question, chunks, document_names, patient_id=None, mode=None, generat
             selected.append(best[:450] + " [" + str(len(citations)) + "]")
         if len(selected) == 3:
             break
-    if not selected:
+    passages = [item.rsplit(" [", 1)[0] for item in selected]
+    if not selected or conflicting_measurements(passages):
         return {"answer": ABSTAIN, "citations": [], "retrieved": len(matches)}
     response = " ".join(selected)
-    generated = generate_grounded_answer(question, [item.rsplit(" [", 1)[0] for item in selected]) if generate else None
+    generated = generate_grounded_answer(question, passages) if generate else None
     generation = "extractive"
-    if generated and generated != "INSUFFICIENT_EVIDENCE":
-        if llm_configured():
-            cited_numbers = {int(number) for number in re.findall(r"\[(\d+)\]", generated)}
-            if cited_numbers and cited_numbers <= set(range(1, len(citations) + 1)):
-                response, generation = generated, "provider-llm"
-        elif local_llm_configured():
-            source = next((index for index, item in enumerate(selected, start=1) if len(generated) >= 5 and generated.lower() in item.lower()), None)
-            if source is not None:
-                response, generation = generated + f" [{source}]", "local-llm"
+    if generate:
+        if generated and generated.strip().strip(".").upper() == "INSUFFICIENT_EVIDENCE":
+            return {"answer": ABSTAIN, "citations": [], "retrieved": len(matches), "generation": "insufficient-evidence"}
+        validated = validated_span(generated, passages) if generated else None
+        if validated:
+            span, source = validated
+            response = span + " [1]"
+            citations = [citations[source - 1]]
+            generation = "provider-llm" if llm_configured() else "local-llm"
+        else:
+            generation = "extractive-fallback"
     return {"answer": response, "citations": citations, "retrieved": len(matches), "generation": generation}

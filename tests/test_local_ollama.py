@@ -31,7 +31,7 @@ def test_ollama_config_preserves_app_citations_and_extracts_on_outage(monkeypatc
 
     monkeypatch.setattr(httpx, "post", unavailable)
     result = answer("What was the hemoglobin result?", CHUNKS, names, mode="bm25", generate=True)
-    assert result["generation"] == "extractive"
+    assert result["generation"] == "extractive-fallback"
 
     def unexpected(*args, **kwargs):
         raise AssertionError("The evidence gate must prevent this inference call")

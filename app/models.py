@@ -60,6 +60,15 @@ class Appointment(Base):
     __table_args__ = (CheckConstraint("status IN ('booked','cancelled','completed')"), Index("ix_appointments_patient_doctor", "patient_id", "doctor_id"), Index("uq_appointments_booked_slot", "doctor_id", "starts_at", unique=True, postgresql_where=text("status = 'booked'")))
 
 
+class ConsultationAccess(Base):
+    __tablename__ = "consultation_access"
+    appointment_id: Mapped[str] = mapped_column(ForeignKey("appointments.id"), primary_key=True)
+    activated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    __table_args__ = (CheckConstraint("expires_at > activated_at"),)
+
+
 class Vital(Base):
     __tablename__ = "vitals"
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)

@@ -9,7 +9,8 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
 from .db import SessionLocal
-from .models import User
+from .models import Appointment, ConsultationAccess, User
+from sqlalchemy import select
 
 
 hasher = PasswordHasher()
@@ -50,13 +51,21 @@ def current_user(credentials: HTTPAuthorizationCredentials = Depends(bearer), db
     raise HTTPException(401, "Invalid or expired session")
 
 
-def patient_or_doctor_access(db, actor, patient_id):
-    from sqlalchemy import select
-    from .models import Appointment
+def active_consultations(doctor_id):
+    instant = datetime.now(timezone.utc)
+    return select(Appointment.patient_id).join(ConsultationAccess).where(
+        Appointment.doctor_id == doctor_id,
+        Appointment.status == "booked",
+        Appointment.starts_at <= instant,
+        ConsultationAccess.activated_at <= instant,
+        ConsultationAccess.expires_at > instant,
+        ConsultationAccess.revoked_at.is_(None),
+    )
 
+
+def patient_or_doctor_access(db, actor, patient_id):
     if actor.role == "patient" and actor.id == patient_id:
         return
-    cutoff = datetime.now(timezone.utc) - timedelta(days=30)
-    if actor.role == "doctor" and db.scalar(select(Appointment.id).where(Appointment.doctor_id == actor.id, Appointment.patient_id == patient_id, Appointment.status != "cancelled", Appointment.starts_at >= cutoff).limit(1)):
+    if actor.role == "doctor" and db.scalar(active_consultations(actor.id).where(Appointment.patient_id == patient_id).limit(1)):
         return
     raise HTTPException(403, "Patient record access denied")

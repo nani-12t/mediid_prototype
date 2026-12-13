@@ -10,7 +10,7 @@ from zoneinfo import ZoneInfo
 
 from langgraph.graph import END, StateGraph
 
-from .ai import llm_configured
+from .ai import llm_configured, ollama_generate
 
 
 LOCAL_TZ = ZoneInfo("Asia/Kolkata")
@@ -25,6 +25,8 @@ class AgentState(TypedDict, total=False):
     day: str | None
     period: str
     interpretation: str
+    action: str
+    appointments: list[dict]
     result: dict
 
 
@@ -46,7 +48,30 @@ def interpret(state: AgentState):
         day = match.group()
     period = "afternoon" if "afternoon" in message else "morning" if "morning" in message else "any"
     source = "rules"
-    if state.get("doctor_id") and llm_configured():
+    action = "cancel" if message.startswith("cancel ") else "list" if message.startswith(("list ", "show my ")) else "discover"
+    local_model = os.getenv("APPOINTMENT_OLLAMA_MODEL")
+    if local_model and action == "discover":
+        from httpx import HTTPError
+
+        try:
+            schema = {"type": "object", "additionalProperties": False, "required": ["day", "period"],
+                      "properties": {"day": {"type": ["string", "null"]},
+                                     "period": {"enum": ["morning", "afternoon", "any"]}}}
+            prompt = (f"Extract a scheduling date as ISO YYYY-MM-DD or null, and time of day. "
+                      f"Today in Asia/Kolkata is {today.isoformat()}. Scheduling request: {state['message']}")
+            output = ollama_generate(local_model, prompt, output_format=schema)
+            parsed = json.loads(output["message"]["content"])
+            candidate_day, candidate_period = parsed["day"], parsed["period"]
+            if output.get("done_reason") == "length" or candidate_period not in {"morning", "afternoon", "any"}:
+                raise ValueError("Incomplete or invalid scheduling intent")
+            if candidate_day is not None and date.fromisoformat(candidate_day).isoformat() != candidate_day:
+                raise ValueError("Expected ISO date")
+            if (day and day != candidate_day) or (period != "any" and period != candidate_period):
+                raise ValueError("Model disagreed with an explicit date or period")
+            day, period, source = candidate_day, candidate_period, "ollama"
+        except (HTTPError, ValueError, TypeError, KeyError):
+            pass
+    elif state.get("doctor_id") and llm_configured() and action == "discover":
         from openai import APIError, OpenAI
 
         client = OpenAI(api_key=os.environ["LLM_API_KEY"], base_url=os.getenv("LLM_BASE_URL") or None, timeout=20.0)
@@ -67,11 +92,22 @@ def interpret(state: AgentState):
                 day, period, source = candidate_day, candidate_period, "llm"
         except (APIError, ValueError, TypeError, KeyError, IndexError):
             pass
-    return {"day": day, "period": period, "interpretation": source}
+    return {"day": day, "period": period, "interpretation": source, "action": action}
 
 
 def suggest(state: AgentState):
     doctor_id = state.get("doctor_id")
+    action = state.get("action", "discover")
+    if action in {"list", "cancel"}:
+        rows = state.get("appointments", [])
+        if action == "cancel":
+            rows = [item for item in rows if item["status"] == "booked"
+                    and item["starts_at"] > datetime.now(LOCAL_TZ)
+                    and (not doctor_id or item["doctor_id"] == doctor_id)
+                    and (not state.get("day") or item["starts_at"].astimezone(LOCAL_TZ).date().isoformat() == state["day"])]
+        return {"result": {"message": "Select an appointment to confirm cancellation." if action == "cancel" and rows else "Your matching appointments." if rows else "No matching appointments.",
+                           "suggestions": [], "appointments": rows, "action": action, "needs_doctor": False,
+                           "interpretation": state["interpretation"]}}
     if not doctor_id:
         return {"result": {"message": "Choose a doctor to see available appointment times.", "suggestions": [], "needs_doctor": True, "interpretation": state.get("interpretation", "rules")}}
     choices = state["available_slots"].get(doctor_id, [])
@@ -97,6 +133,7 @@ def graph():
     return workflow.compile()
 
 
-def find_appointments(message, requested_doctor_id, doctors, available_slots):
-    state = graph().invoke({"message": message, "requested_doctor_id": requested_doctor_id, "doctors": doctors, "available_slots": available_slots})
+def find_appointments(message, requested_doctor_id, doctors, available_slots, appointments=()):
+    state = graph().invoke({"message": message, "requested_doctor_id": requested_doctor_id, "doctors": doctors,
+                            "available_slots": available_slots, "appointments": list(appointments)})
     return state["result"]
