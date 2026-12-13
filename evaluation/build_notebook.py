@@ -18,13 +18,13 @@ import sys
 from dotenv import load_dotenv
 
 root = Path.cwd()
-if root.name == "evaluation":
+if root.name == "notebooks":
     root = root.parent
 sys.path.insert(0, str(root))
 load_dotenv(root / ".env")
 from app.ai import EMBEDDING_MODEL, embed, llm_configured
 from evaluation.benchmark import load_chunks, local_inference
-from evaluation.gold import CASES, ACCESS_CASES
+from evaluation.datasets.gold import CASES, ACCESS_CASES
 print(sys.version.split()[0], EMBEDDING_MODEL, "Hosted model configured:", llm_configured())
 print("Question cases:", len(CASES), "HTTP authorization cases:", len(ACCESS_CASES))"""),
         markdown("## Document processing and OCR"),
@@ -71,8 +71,8 @@ def rank(mode):
     passages = [] if mode == "no_context" else [chunk.text for _, chunk in rank(mode)]
     print(mode, repr(local_inference(question, passages)))"""),
         markdown("## Research evaluation\nLoad the recorded full experiment. Recompute it with `python -m evaluation.benchmark` and the HTTP security results with `python -m evaluation.access_check`."),
-        code("""results = json.loads((root / "evaluation" / "expanded_results.json").read_text(encoding="utf-8"))
-access = json.loads((root / "evaluation" / "access_results.json").read_text(encoding="utf-8"))
+        code("""results = json.loads((root / "evaluation" / "results" / "expanded_results.json").read_text(encoding="utf-8"))
+access = json.loads((root / "evaluation" / "results" / "access_results.json").read_text(encoding="utf-8"))
 print({mode: {key: value for key, value in row.items() if key != "cases"}
        for mode, row in results["configurations"].items()})
 print("Unauthorized exposure:", access["unauthorized_exposure_rate"], "over", access["attempts"], "attempts")"""),
@@ -89,11 +89,11 @@ for mode, result in results["configurations"].items():
         rendered = "Not applicable" if value is None else f'<meter min="0" max="1" value="{value}"></meter> {value:.0%}'
         rows.append(f"<tr><th>{mode}</th><td>{label}</td><td>{rendered}</td></tr>")
 display(HTML("<table>" + "".join(rows) + "</table>"))"""),
-        markdown("## Findings and limitations\nSynthetic, single-run benchmark. Literal evidence tracing is not a semantic entailment judge; citations are not proof of clinical correctness. Access checks measure the shared API authorization layer, not model behavior. The legacy extractive results remain separate. See DATASET.md and RESEARCH_REPORT.md for metric denominators and interpretation."),
+        markdown("## Findings and limitations\nSynthetic, single-run benchmark. Literal evidence tracing is not a semantic entailment judge; citations are not proof of clinical correctness. Access checks measure the shared API authorization layer, not model behavior. The legacy extractive results remain separate. See [the dataset protocol](../docs/DATASET.md) and [the research report](../docs/RESEARCH_REPORT.md) for metric denominators and interpretation."),
     ]
     notebook.cells.extend([
         markdown("## Generation failure analysis\nThe original full benchmark and raw outputs are unchanged. Diagnostic replay measures the exact FLAN input lengths and tests selected examples with only gold passages."),
-        code("""study_dir = root / "evaluation"
+        code("""study_dir = root / "evaluation" / "results"
 diagnosis = json.loads((study_dir / "generation_diagnostics.json").read_text(encoding="utf-8"))
 print(diagnosis["by_mode"])
 for probe in diagnosis["gold_only_probes"]:
@@ -139,9 +139,9 @@ for system, run in comparison.items():
     print(system, "hybrid failures:", len(wrong))
     for row in wrong[:4]:
         print(row["question"], "expected:", row["expected_answer"], "generated:", repr(row["response"]))"""),
-        markdown("## Research conclusions and limitations\nSee [the research report](RESEARCH_REPORT.md#controlled-model-comparison) for measured comparisons and attribution. This is a single CPU run with a reused synthetic benchmark and literal—not clinical—faithfulness scoring. Model, quantization, tokenizer, and serving stack differ; the study does not isolate model weights alone."),
+        markdown("## Research conclusions and limitations\nSee [the research report](../docs/RESEARCH_REPORT.md#controlled-model-comparison) for measured comparisons and attribution. This is a single CPU run with a reused synthetic benchmark and literal—not clinical—faithfulness scoring. Model, quantization, tokenizer, and serving stack differ; the study does not isolate model weights alone."),
     ])
-    path = Path(__file__).with_name("rag_and_ai.ipynb")
+    path = Path(__file__).resolve().parents[1] / "notebooks" / "rag_and_ai.ipynb"
     nbf.write(notebook, path)
     return path
 

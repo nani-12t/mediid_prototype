@@ -1,58 +1,75 @@
-# MediidPrototype
+# MEDIID Prototype
 
-Independent, synthetic-data clinical prototype. The original MEDIID checkout is a read-only reference; this project has its own PostgreSQL database and Git history.
+MEDIID is a research prototype for managing synthetic health records and testing evidence-grounded assistance. It brings patient documents, visits and prescriptions into separate patient and doctor portals. The research question is whether retrieving the right source also improves the accuracy and provenance of a generated answer.
 
-## Local setup (PowerShell)
+## Implemented workflows
 
-Use Python 3.11, PostgreSQL 15+, Node.js, npm and `uv`. Create a fresh virtual environment on each machine; do not copy the ignored local environment.
+- **Patient portal:** registration and sign-in, digital MEDIID with a QR code that encodes the patient identifier, document upload and evidence search, approved summaries, appointments, encounters, prescriptions, and vital-sign records.
+- **Doctor portal:** consultation-scoped patient access, clinical encounters and prescriptions, vital-sign recording, and review and approval of source-cited drafts. Appointment slots are server-validated; booking and cancellation require explicit confirmation.
+- **Document and research workflows:** extract text from PDFs, use OCR for scanned pages and images, retrieve patient-scoped evidence, and record synthetic evaluation results. The LangGraph appointment assistant proposes available slots; it cannot book or cancel on its own.
+- **Experimental AI:** FLAN-T5-small is the default local generator for doctor drafts, and Qwen2.5 is an opt-in alternative. Patient evidence search remains extractive. Generation is not automatic clinical decision-making.
 
-```powershell
-Copy-Item .env.example .env
-py -3.11 -m venv .venv311
-uv pip install --python ./.venv311/Scripts/python.exe -r requirements.txt
-# Create independent mediid_prototype and mediid_prototype_test databases.
-# Set DATABASE_URL, TEST_DATABASE_URL and a unique JWT_SECRET in .env.
-./.venv311/Scripts/python.exe -m app.seed
-./.venv311/Scripts/python.exe -m uvicorn app.main:app --reload --port 8000
+## Technology stack
+
+| Area | Technologies |
+|---|---|
+| Frontend | React, Vite, JavaScript, HTML, CSS, Lucide React |
+| Backend | Python 3.11, FastAPI, Uvicorn, Pydantic, SQLAlchemy, psycopg |
+| Storage | PostgreSQL for application records, local ChromaDB for indexed passages, local uploaded files |
+| Security | JWT, Argon2, role-based access and patient-scoped authorization |
+| Document processing | pypdf, PyMuPDF, Pillow, NumPy, RapidOCR, ONNX Runtime |
+| AI and workflow | Sentence Transformers, PyTorch, Transformers, Ollama, LangGraph; optional OpenAI-compatible client |
+| Research and development | Jupyter Notebook, ipykernel, nbclient, IPython HTML visualizations, pytest, Git, GitHub, VS Code, npm, Python virtual environments |
+
+## Models
+
+| Model | Type and purpose | Inference |
+|---|---|---|
+| BAAI/bge-small-en-v1.5 | 384-dimensional passage and query embeddings | Local Sentence Transformers / PyTorch |
+| google/flan-t5-small | Default, lightweight encoder?decoder generator for doctor drafts; research baseline | Local Transformers / PyTorch |
+| Qwen2.5 0.5B Instruct | Optional decoder-only generator and experimental comparison model | Local Ollama, Q4_K_M in the recorded run |
+| ch_PP-OCRv4_det_infer.onnx | OCR text-region detection | Local RapidOCR / ONNX Runtime |
+| ch_PP-OCRv4_rec_infer.onnx | OCR text recognition | Local RapidOCR / ONNX Runtime |
+| ch_ppocr_mobile_v2.0_cls_infer.onnx | OCR text orientation classification | Local RapidOCR / ONNX Runtime |
+
+## Architecture and medical RAG
+
+```mermaid
+flowchart LR
+    UI[React patient and doctor portals] --> API[FastAPI and authorization]
+    API --> DB[(PostgreSQL)]
+    API --> Upload[Local files and PDF extraction or OCR]
+    Upload --> Chunk[Page-aware normalized passages]
+    Chunk --> DB
+    DB --> RAG[Patient-scoped BM25 and dense retrieval]
+    RAG --> Embed[BGE embeddings]
+    Embed --> Vector[(Local ChromaDB)]
+    Vector --> RAG
+    RAG --> Evidence[Rank fusion and source citations]
+    Evidence --> Draft[Optional local model draft]
+    Draft --> Review[Doctor review and approval]
+    Research[Jupyter and synthetic evaluation] -. shares modules .-> RAG
 ```
 
-In a second terminal:
+The API stores page-linked passages in PostgreSQL after native PDF extraction or OCR. Chunking uses **120 words with 25-word overlap**, without crossing page boundaries. The dense path indexes normalized BGE vectors on demand and ranks by cosine similarity, using a **0.55** threshold. BM25 matches lexical terms (**k1 = 1.2**, **b = 0.75**); hybrid retrieval combines both rankings using Reciprocal Rank Fusion (**k = 60**). The standard application query returns up to four ranked passages. SQL ownership checks and Chroma patient filtering limit retrieval to the authorized patient. Drafts are backed by page-level citations, and the patient sees a summary only after doctor approval.
 
-```powershell
-cd frontend
-npm.cmd install
-npm.cmd run dev
-```
+## Research evidence
 
-The API documentation is at http://127.0.0.1:8000/docs. Uploads, Chroma vectors and Hugging Face model weights stay under ignored `data/`; do not use real patient data. The demo accounts created by `app.seed` are synthetic and printed by the seed command. Tests run only against the separately configured `mediid_prototype_test` database and reject any other database name.
+The synthetic research compares lexical, dense and hybrid retrieval separately from generated answers, using evidence IDs, factual values, citation checks and abstention cases. In the preserved benchmark, dense and hybrid achieved **100% Recall@5** on 20 answerable questions while original FLAN hybrid factual accuracy was **20%**. In the matched, frozen-ranking comparison of 200 generations, Qwen reached **55%** factual accuracy with hybrid context; neither model correctly abstained on any of the five unanswerable questions under that matched prompt. These results describe this fixture, not clinical performance.
 
-`RAG_MODE=hybrid` combines local BAAI/bge-small-en-v1.5 embeddings (384 dimensions), patient-filtered Chroma cosine search, BM25 and reciprocal-rank fusion. Model weights download on first inference. Patient evidence search remains extractive. Doctor draft summaries run local `google/flan-t5-small` generation only after the evidence gate; generated text is accepted only if it appears in a cited passage, otherwise the extractive answer is retained. All clinical summaries remain drafts until a doctor approves them. The LangGraph appointment interpreter is rules-based without a provider, with an optional OpenAI-compatible LLM path that has not been executed locally.
+## Project structure
 
-Optional local alternative: with Ollama running, execute `ollama pull qwen2.5:0.5b`, set `LOCAL_LLM_BACKEND=ollama` and `LOCAL_LLM_MODEL=qwen2.5:0.5b` in the ignored environment file, and restart the API. The app calls only a loopback Ollama origin and retains citation matching and doctor approval. Leave hosted credentials unset to select the local backend. To return to the lightweight default, use `LOCAL_LLM_BACKEND=transformers` and `LOCAL_LLM_MODEL=google/flan-t5-small`.
+| Path | Purpose |
+|---|---|
+| `app/` | FastAPI, data models, security, OCR, retrieval, and inference |
+| `frontend/` | React patient and doctor portals |
+| `notebooks/` | Executed research notebook |
+| `evaluation/` | Benchmark scripts, synthetic datasets, and recorded results |
+| `tests/` | Automated backend and integration tests |
+| `docs/` | Setup, demonstration, implementation notes, and research |
 
-The [controlled comparison](evaluation/RESEARCH_REPORT.md#controlled-model-comparison) replays the preserved rankings under one prompt. The following produce separate result files and do not overwrite the research baseline:
+MEDIID is a synthetic-data prototype, not a deployed healthcare platform or a tool for clinical diagnosis or treatment.
 
-```powershell
-./.venv311/Scripts/python.exe -m evaluation.generation_study diagnose
-./.venv311/Scripts/python.exe -m evaluation.generation_study transformers
-./.venv311/Scripts/python.exe -m evaluation.generation_study ollama
-```
+## Documentation
 
-See [implementation status](IMPLEMENTATION_STATUS.md) for exact model configuration and [the walkthrough](DEMO_WALKTHROUGH.md) for a local demo. The appointment graph only interprets intent and proposes slots; booking and cancellation require explicit portal confirmation and independent backend validation.
-
-The [expanded research report](evaluation/RESEARCH_REPORT.md) records 100 raw FLAN-T5-small generations across four modes plus five HTTP authorization attempts. The [notebook](evaluation/rag_and_ai.ipynb) reuses app modules and displays the saved results. The original extractive smoke tests and dashboard remain separate. With the existing Python 3.11 environment and dedicated test database:
-
-```powershell
-./.venv311/Scripts/python.exe -m evaluation.benchmark
-./.venv311/Scripts/python.exe -m evaluation.access_check
-./.venv311/Scripts/python.exe -m evaluation.build_notebook
-./.venv311/Scripts/python.exe -m evaluation.run_notebook
-```
-
-Run `evaluation.benchmark --hosted` with the same Python command when a synthetic-data provider is configured via `LLM_API_KEY` and `LLM_MODEL` (optional `LLM_BASE_URL`). It writes a separate result and fails if the provider is not configured. Production dependency verification is `npm.cmd audit` followed by the frontend build.
-
-```powershell
-./.venv311/Scripts/python.exe -m pytest -q
-cd frontend
-npm.cmd run build
-```
+[Setup guide](docs/SETUP_GUIDE.md) ? [Demo walkthrough](docs/DEMO_WALKTHROUGH.md) ? [Implementation status](docs/IMPLEMENTATION_STATUS.md) ? [Reuse manifest](docs/REUSE_MANIFEST.md) ? [Dataset protocol](docs/DATASET.md) ? [Research report](docs/RESEARCH_REPORT.md) ? [Executed notebook](notebooks/rag_and_ai.ipynb)

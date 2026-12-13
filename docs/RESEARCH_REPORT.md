@@ -9,7 +9,7 @@ The preserved FLAN-T5-small run passed **all** expected sources to generation fo
 - **Output selection and formatting both contributed.** All five comparison items failed in every original mode. The model often emitted one value instead of both, selected a neighboring measurement despite the correct source being ranked first, or dropped units (`81` instead of `81 mg`). The unchanged factual scorer requires all expected bounded values/aliases and the correct order for comparisons. Exact matching is stricter and can reject semantically correct phrasing; e.g., “Childhood bronchial asthma” meets the factual key but not the exact string “Asthma.”
 - **Citation metrics are not model citation counts.** The original prompt did not request numbered citations; neither dense nor hybrid produced bracketed citation markers. Those saved citation scores therefore came from literal provenance tracing. In the new run, the prompt requests citations, but the same scorer still records literal tracing where the model emits none.
 
-The five gold-only probes are retrospective diagnostics, not prompt-training examples. FLAN's small encoder-decoder architecture is a plausible capability limitation, but these observations do not causally isolate parameter count. See [the recorded diagnosis](generation_diagnostics.json).
+The five gold-only probes are retrospective diagnostics, not prompt-training examples. FLAN's small encoder-decoder architecture is a plausible capability limitation, but these observations do not causally isolate parameter count. See [the recorded diagnosis](../evaluation/results/generation_diagnostics.json).
 
 ## Preserved a4b8cfd baseline
 
@@ -37,7 +37,7 @@ The shared HTTP authorization layer separately denied 5/5 cross-patient attempts
 
 Dense and hybrid retrieved all expected sources by rank 3 in this fixture, yet the generator returned complete factual answers on only 4/20. Hybrid tied dense on retrieval and factual accuracy and traced more complete citation sets (7/20 versus 6/20). These are descriptive results, not evidence of a general ranking. The high overall abstention score is misleading alone: the no-context model never explicitly abstained, and each RAG mode abstained on just one of five unanswerable cases. Dense/hybrid timings include application-style per-query vector upserts, and the large tails are from this single sequential run.
 
-See [DATASET.md](DATASET.md) for scoring and denominator definitions, [expanded_results.json](expanded_results.json) for raw per-case outputs, and [access_results.json](access_results.json) for recorded API outcomes. The original extractive and no-context smoke-test files are retained separately. Literal occurrence is not semantic entailment; optional hosted inference and clinical validation remain unverified.
+See [DATASET.md](DATASET.md) for scoring and denominator definitions, [expanded_results.json](../evaluation/results/expanded_results.json) for raw per-case outputs, and [access_results.json](../evaluation/results/access_results.json) for recorded API outcomes. The original extractive and no-context smoke-test files are retained separately. Literal occurrence is not semantic entailment; optional hosted inference and clinical validation remain unverified.
 
 ## Controlled model comparison
 
@@ -62,4 +62,4 @@ The same saved inputs yielded factual answers on 12/20 BM25, 9/20 dense, and 11/
 
 Neither system supplied the strict abstention token on any unanswerable case in these matched runs. Qwen's unsupported rates are high and include paraphrases or full sentences not matched by the literal scorer, as well as clear errors such as years unsupported by the source. FLAN's apparently high faithfulness in some rows is misleading because citation-only outputs contribute zero answer units: hybrid had just one scorable unit and dense none. The Qwen runtime reported at most 355 prompt tokens; 13 of its contextual responses ended at the output limit, so some answers were cut short. The result supports keeping Qwen opt-in for synthetic experimentation, not making it the default or treating its outputs as clinically reliable.
 
-Raw results, token counts, and per-case evidence/generation failure attribution: [FLAN replay](generation_transformers_results.json) and [Qwen replay](generation_ollama_results.json).
+Raw results, token counts, and per-case evidence/generation failure attribution: [FLAN replay](../evaluation/results/generation_transformers_results.json) and [Qwen replay](../evaluation/results/generation_ollama_results.json).

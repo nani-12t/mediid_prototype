@@ -21,9 +21,9 @@ import torch
 from app.ai import embed, generate_grounded_answer, llm_configured, local_generator
 from app.documents import chunk_pages, extract
 from app.rag import retrieve
-from evaluation.corpus import DOCUMENTS
+from evaluation.datasets.corpus import DOCUMENTS
 from evaluation.evaluate import ExampleChunk
-from evaluation.gold import CASES
+from evaluation.datasets.gold import CASES
 
 MODES = ("no_context", "bm25", "dense", "hybrid")
 PATIENT = "atlas"
@@ -179,7 +179,7 @@ def run(*, hosted=False):
 
 
 def save(result, name):
-    path = Path(__file__).with_name(name)
+    path = Path(__file__).parent / "results" / name
     path.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return path
 

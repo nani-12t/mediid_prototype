@@ -1,4 +1,6 @@
 .env
+.env.*
+!.env.example
 .venv/
 .venv311/
 __pycache__/
@@ -9,3 +11,14 @@ dist/
 data/
 .test-data/
 test-results/
+.ipynb_checkpoints/
+*.log
+*.pem
+*.key
+*.safetensors
+*.gguf
+*.onnx
+*.pt
+*.pth
+*.sqlite3
+*.dump

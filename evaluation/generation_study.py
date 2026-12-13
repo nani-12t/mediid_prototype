@@ -8,9 +8,9 @@ from time import perf_counter
 
 from app.ai import local_generator, ollama_generate
 from evaluation.benchmark import MODES, PATIENT, aggregate, load_chunks, save, score
-from evaluation.gold import CASES
+from evaluation.datasets.gold import CASES
 
-DATA = Path(__file__).parent
+DATA = Path(__file__).parent / "results"
 FLAN = "google/flan-t5-small"
 QWEN = "qwen2.5:0.5b"
 CONTEXT_TOKENS = 512

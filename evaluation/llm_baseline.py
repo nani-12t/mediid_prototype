@@ -47,6 +47,6 @@ def run():
 
 if __name__ == "__main__":
     result = run()
-    path = Path(__file__).with_name("baseline_results.json")
+    path = Path(__file__).parent / "results" / "baseline_results.json"
     path.write_text(json.dumps(result, indent=2), encoding="utf-8")
     print(json.dumps(result, indent=2))

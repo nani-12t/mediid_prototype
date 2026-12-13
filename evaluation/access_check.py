@@ -8,7 +8,7 @@ from uuid import uuid4
 from dotenv import load_dotenv
 from sqlalchemy.engine import make_url
 
-from evaluation.gold import ACCESS_CASES
+from evaluation.datasets.gold import ACCESS_CASES
 
 
 def run():
@@ -81,7 +81,7 @@ def run():
 
 if __name__ == "__main__":
     result = run()
-    Path(__file__).with_name("access_results.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    (Path(__file__).parent / "results" / "access_results.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(result, indent=2))
     if result["expected_denials"] != result["attempts"] or result["unauthorized_exposure_rate"]:
         raise SystemExit(1)

@@ -1,6 +1,6 @@
 # Prototype component reuse manifest
 
-The original checkout at `C:/Users/HP/Downloads/Mediid-main/Mediid-main` is read-only. No original file was copied verbatim into this independent Python/FastAPI project. The following scoped concepts were inspected and adapted; the remaining original hospital, marketplace, billing, payments, Redis scheduling, and legacy portal features were deliberately excluded.
+The original MEDIID checkout is a read-only source reference. No original file was copied verbatim into this independent Python/FastAPI project. The following scoped concepts were inspected and adapted; the remaining original hospital, marketplace, billing, payments, Redis scheduling, and legacy portal features were deliberately excluded.
 
 | Original MEDIID path | Prototype path | Reused function or pattern | Change and classification |
 | --- | --- | --- | --- |
