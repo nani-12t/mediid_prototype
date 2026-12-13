@@ -23,3 +23,7 @@
 - The optional LangGraph provider parser has automated response-validation and outage-fallback coverage through a mocked SDK; a live provider run and model comparison remain blocked by absent credentials.
 - The appointment graph only suggests backend-generated slots. The UI asks for confirmation before mutation; API endpoints validate actors, doctors and slots independently. PostgreSQL prevents double booking of a doctor's active slot.
 - Expanded metrics and notebook outputs are recorded separately from the legacy dashboard's smoke-test data. See [the research report](RESEARCH_REPORT.md).
+
+## Modular architecture and stricter controls
+
+FastAPI initialization and migrations remain in the entry point; workflow handlers and request schemas are separate. React has role-guarded routes, an authentication context and reusable API calls. Existing data models and records are retained. See [consultation access](CONSULTATION_ACCESS.md) for the additive grant policy. Generated record answers are opt-in, literal source spans are validated, and rejected generated answers are represented as labeled excerpts or explicit abstention rather than approved clinical records.

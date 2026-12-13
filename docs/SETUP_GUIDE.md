@@ -7,7 +7,7 @@ Use Python 3.11, PostgreSQL 15 or later, Node.js 22 or 24, npm, and uv. Run thes
 ```powershell
 Copy-Item .env.example .env
 py -3.11 -m venv .venv311
-uv pip install --python ./.venv311/Scripts/python.exe -r requirements.txt
+uv pip sync --python ./.venv311/Scripts/python.exe requirements.lock
 npm.cmd --prefix frontend ci
 ```
 
@@ -46,3 +46,5 @@ npm.cmd --prefix frontend run build
 The [notebook](../notebooks/rag_and_ai.ipynb) executes from a clean kernel, uses both models, and reads the saved benchmark results. Verify mode does not overwrite its recorded outputs. Use the repository root as the notebook kernel's working directory, or open it directly from the notebooks directory. If an offline run cannot load the models, confirm the existing local cache paths or download the weights first.
 
 The [research report](RESEARCH_REPORT.md) specifies the dataset and inference conditions. Benchmark commands write JSON under the [results directory](../evaluation/results/); preserve the checked-in files by running new experiments in a separate disposable working copy or choosing a distinct output filename with `evaluation.benchmark.save` before writing. To repeat the small extractive evaluation without modifying any files, run `python -c "from evaluation.evaluate import run; print(run())"` using the project virtual environment.
+
+The GitHub workflow uses the model-free requirements-ci.lock and deselects tests marked models. It still uses real PostgreSQL and packaged OCR inference. Run the full local suite with the cached models to cover BGE, Chroma and FLAN. Optional scheduling intent uses APPOINTMENT_OLLAMA_MODEL; the model never executes a booking or cancellation.

@@ -7,16 +7,16 @@ MEDIID is a research prototype for managing synthetic health records and testing
 - **Patient portal:** registration and sign-in, digital MEDIID with a QR code that encodes the patient identifier, document upload and evidence search, approved summaries, appointments, encounters, prescriptions, and vital-sign records.
 - **Doctor portal:** consultation-scoped patient access, clinical encounters and prescriptions, vital-sign recording, and review and approval of source-cited drafts. Appointment slots are server-validated; booking and cancellation require explicit confirmation.
 - **Document and research workflows:** extract text from PDFs, use OCR for scanned pages and images, retrieve patient-scoped evidence, and record synthetic evaluation results. The LangGraph appointment assistant proposes available slots; it cannot book or cancel on its own.
-- **Experimental AI:** FLAN-T5-small is the default local generator for doctor drafts, and Qwen2.5 is an opt-in alternative. Patient evidence search remains extractive. Generation is not automatic clinical decision-making.
+- **Experimental AI:** FLAN-T5-small is the default local generator for doctor drafts, and Qwen2.5 is an opt-in alternative. Patient evidence search defaults to extraction and allows optional validated generation. Generation is not automatic clinical decision-making.
 
 ## Technology stack
 
 | Area | Technologies |
 |---|---|
-| Frontend | React, Vite, JavaScript, HTML, CSS, Lucide React |
-| Backend | Python 3.11, FastAPI, Uvicorn, Pydantic, SQLAlchemy, psycopg |
+| Frontend | React 18, React Router, Vite, JavaScript, HTML, CSS, Lucide React |
+| Backend | Python 3.11, FastAPI feature routers, Uvicorn, Pydantic, SQLAlchemy, psycopg |
 | Storage | PostgreSQL for application records, local ChromaDB for indexed passages, local uploaded files |
-| Security | JWT, Argon2, role-based access and patient-scoped authorization |
+| Security | JWT, Argon2, role-based access; patient-activated, expiring consultation grants |
 | Document processing | pypdf, PyMuPDF, Pillow, NumPy, RapidOCR, ONNX Runtime |
 | AI and workflow | Sentence Transformers, PyTorch, Transformers, Ollama, LangGraph; optional OpenAI-compatible client |
 | Research and development | Jupyter Notebook, ipykernel, nbclient, IPython HTML visualizations, pytest, Git, GitHub, VS Code, npm, Python virtual environments |
@@ -26,7 +26,7 @@ MEDIID is a research prototype for managing synthetic health records and testing
 | Model | Type and purpose | Inference |
 |---|---|---|
 | BAAI/bge-small-en-v1.5 | 384-dimensional passage and query embeddings | Local Sentence Transformers / PyTorch |
-| google/flan-t5-small | Default, lightweight encoder?decoder generator for doctor drafts; research baseline | Local Transformers / PyTorch |
+| google/flan-t5-small | Default, lightweight encoder-decoder generator for doctor drafts; research baseline | Local Transformers / PyTorch |
 | Qwen2.5 0.5B Instruct | Optional decoder-only generator and experimental comparison model | Local Ollama, Q4_K_M in the recorded run |
 | ch_PP-OCRv4_det_infer.onnx | OCR text-region detection | Local RapidOCR / ONNX Runtime |
 | ch_PP-OCRv4_rec_infer.onnx | OCR text recognition | Local RapidOCR / ONNX Runtime |
@@ -55,7 +55,7 @@ The API stores page-linked passages in PostgreSQL after native PDF extraction or
 
 ## Research evidence
 
-The synthetic research compares lexical, dense and hybrid retrieval separately from generated answers, using evidence IDs, factual values, citation checks and abstention cases. In the preserved benchmark, dense and hybrid achieved **100% Recall@5** on 20 answerable questions while original FLAN hybrid factual accuracy was **20%**. In the matched, frozen-ranking comparison of 200 generations, Qwen reached **55%** factual accuracy with hybrid context; neither model correctly abstained on any of the five unanswerable questions under that matched prompt. These results describe this fixture, not clinical performance.
+The synthetic research compares lexical, dense and hybrid retrieval separately from generated answers, using evidence IDs, factual values, citation checks and abstention cases. In the preserved benchmark, dense and hybrid achieved **100% Recall@5** on 20 answerable questions while original FLAN hybrid factual accuracy was **20%**. In the matched, frozen-ranking comparison of 200 generations, Qwen reached **55%** factual accuracy with hybrid context; neither model correctly abstained on any of the five unanswerable questions under that matched prompt. In a separate eight-question held-out check, validated Qwen answered three of four answerable items factually and abstained on all four items that required abstention. These results describe synthetic fixtures, not clinical performance.
 
 ## Project structure
 
@@ -72,4 +72,8 @@ MEDIID is a synthetic-data prototype, not a deployed healthcare platform or a to
 
 ## Documentation
 
-[Setup guide](docs/SETUP_GUIDE.md) ? [Demo walkthrough](docs/DEMO_WALKTHROUGH.md) ? [Implementation status](docs/IMPLEMENTATION_STATUS.md) ? [Reuse manifest](docs/REUSE_MANIFEST.md) ? [Dataset protocol](docs/DATASET.md) ? [Research report](docs/RESEARCH_REPORT.md) ? [Executed notebook](notebooks/rag_and_ai.ipynb)
+[Setup guide](docs/SETUP_GUIDE.md) | [Demo walkthrough](docs/DEMO_WALKTHROUGH.md) | [Implementation status](docs/IMPLEMENTATION_STATUS.md) | [Reuse manifest](docs/REUSE_MANIFEST.md) | [Dataset protocol](docs/DATASET.md) | [Research report](docs/RESEARCH_REPORT.md) | [Executed notebook](notebooks/rag_and_ai.ipynb)
+
+[Consultation access policy](docs/CONSULTATION_ACCESS.md). A future booking or QR identifier does not authorize record access.
+
+**License pending.** No open-source license has been approved by the project owner.

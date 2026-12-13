@@ -13,3 +13,5 @@ The original MEDIID checkout is a read-only source reference. No original file w
 No original backend module is directly reusable because the original uses JavaScript/Express/Prisma with different entities and service dependencies; importing those modules would pull in out-of-scope infrastructure. The prototype's database, authentication, OCR, AI, RAG, and evaluation modules are independent implementations.
 
 The expanded benchmark reuses the prototype's own PDF processing, chunker, BM25, Chroma/dense ranking, rank fusion and model loader. No new original MEDIID component was copied for research or verification; corpus, gold keys and scoring are prototype-only.
+
+The modular delivery reviewed the original AuthContext, portal layout, and dashboard paths as architectural references. No code was copied in this phase; the React pages, FastAPI routers and evidence checks reorganize or extend this prototype. Licensing is pending owner approval.

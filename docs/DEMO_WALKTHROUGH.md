@@ -6,3 +6,5 @@
 4. Sign in as `doctor@prototype.test` with the same demo password. Select the linked patient, search for evidence and save a draft. Inspect its source page and approve it. Switch back to the patient to verify that only the approved summary appears.
 5. Use Medical history and Vitals to demonstrate clinician notes, prescriptions and observations. The doctor dashboard retains the legacy smoke-test table; present the expanded comparison using the executed [research notebook](../notebooks/rag_and_ai.ipynb) and [research report](RESEARCH_REPORT.md).
 6. Call out the benchmark distinction: good retrieval did not translate into reliable raw FLAN-T5-small answers. The optional hosted comparison was not run, and these are not clinical accuracy estimates.
+
+For doctor record access, use a synthetic appointment inside its booked window and choose **Share records** from the patient portal first. A future appointment intentionally leaves the doctor without record access. Use **Revoke record access** to demonstrate denial after sharing.

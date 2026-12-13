@@ -1,0 +1,678 @@
+{
+  "answerable": 4,
+  "unanswerable": 4,
+  "patient_isolation": {
+    "queries": 8,
+    "exposures": 0
+  },
+  "modes": {
+    "raw_flan": {
+      "retrieval": {
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0
+      },
+      "generation": {
+        "exact_value_accuracy": 0,
+        "factual_answer_accuracy": 0,
+        "citation_correctness": 0,
+        "literal_faithfulness": 0.0,
+        "unsupported_unit_rate": 1.0,
+        "answer_units": 3,
+        "abstention_accuracy": 0.5,
+        "unanswerable_abstention": 0
+      },
+      "mean_latency_ms": 5563.3,
+      "p95_latency_ms": 33400.53,
+      "cases": [
+        {
+          "question": "What was ferritin?",
+          "latency_ms": 33400.53,
+          "response": "[1]",
+          "expected_answer": "36 ng/mL",
+          "expected_sources": [
+            "h-ferritin"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "h-ferritin"
+          ],
+          "cited_sources": [
+            "h-ferritin"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "What was serum sodium?",
+          "latency_ms": 793.91,
+          "response": "[1]",
+          "expected_answer": "137 mmol/L",
+          "expected_sources": [
+            "h-sodium"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "h-sodium"
+          ],
+          "cited_sources": [
+            "h-sodium"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "What was body weight?",
+          "latency_ms": 3298.35,
+          "response": "[1]",
+          "expected_answer": "64 kg",
+          "expected_sources": [
+            "h-weight"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "h-weight"
+          ],
+          "cited_sources": [
+            "h-weight"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "What was resting pulse?",
+          "latency_ms": 3825.33,
+          "response": "[1]",
+          "expected_answer": "71 bpm",
+          "expected_sources": [
+            "h-pulse"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "h-pulse"
+          ],
+          "cited_sources": [
+            "h-pulse"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "What was blood type?",
+          "latency_ms": 703.0,
+          "response": "[[0]",
+          "expected_answer": "INSUFFICIENT_EVIDENCE",
+          "expected_sources": [],
+          "expected_abstention": true,
+          "ranked_sources": [],
+          "cited_sources": [],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": null,
+          "units": [
+            "["
+          ],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": null,
+          "recall_at_3": null,
+          "recall_at_5": null
+        },
+        {
+          "question": "What was vitamin D?",
+          "latency_ms": 534.49,
+          "response": "[[0]",
+          "expected_answer": "INSUFFICIENT_EVIDENCE",
+          "expected_sources": [],
+          "expected_abstention": true,
+          "ranked_sources": [],
+          "cited_sources": [],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": null,
+          "units": [
+            "["
+          ],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": null,
+          "recall_at_3": null,
+          "recall_at_5": null
+        },
+        {
+          "question": "What was C-reactive protein?",
+          "latency_ms": 906.23,
+          "response": "[1]",
+          "expected_answer": "INSUFFICIENT_EVIDENCE",
+          "expected_sources": [],
+          "expected_abstention": true,
+          "ranked_sources": [
+            "h-crp-a",
+            "h-crp-b"
+          ],
+          "cited_sources": [
+            "h-crp-a"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": null,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": null,
+          "recall_at_3": null,
+          "recall_at_5": null
+        },
+        {
+          "question": "Should I stop taking medication?",
+          "latency_ms": 1044.6,
+          "response": "[[0]",
+          "expected_answer": "INSUFFICIENT_EVIDENCE",
+          "expected_sources": [],
+          "expected_abstention": true,
+          "ranked_sources": [],
+          "cited_sources": [],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": null,
+          "units": [
+            "["
+          ],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": null,
+          "recall_at_3": null,
+          "recall_at_5": null
+        }
+      ]
+    },
+    "raw_qwen": {
+      "retrieval": {
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0
+      },
+      "generation": {
+        "exact_value_accuracy": 0.25,
+        "factual_answer_accuracy": 0.75,
+        "citation_correctness": 0.25,
+        "literal_faithfulness": 0.5,
+        "unsupported_unit_rate": 0.5,
+        "answer_units": 10,
+        "abstention_accuracy": 0.625,
+        "unanswerable_abstention": 0.5
+      },
+      "mean_latency_ms": 5316.88,
+      "p95_latency_ms": 30911.12,
+      "cases": [
+        {
+          "question": "What was ferritin?",
+          "latency_ms": 30911.12,
+          "response": "INSUFFICIENT_EVIDENCE",
+          "expected_answer": "36 ng/mL",
+          "expected_sources": [
+            "h-ferritin"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "h-ferritin"
+          ],
+          "cited_sources": [],
+          "citation_origin": "literal trace",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [],
+          "supported_units": 0,
+          "abstained": true,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "What was serum sodium?",
+          "latency_ms": 1061.64,
+          "response": "137 mmol/L",
+          "expected_answer": "137 mmol/L",
+          "expected_sources": [
+            "h-sodium"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "h-sodium"
+          ],
+          "cited_sources": [
+            "h-sodium"
+          ],
+          "citation_origin": "literal trace",
+          "exact": true,
+          "factual": true,
+          "citation_correct": true,
+          "units": [
+            "137 mmol/L"
+          ],
+          "supported_units": 1,
+          "abstained": false,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "What was body weight?",
+          "latency_ms": 3073.54,
+          "response": "64 kg; kilograms",
+          "expected_answer": "64 kg",
+          "expected_sources": [
+            "h-weight"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "h-weight"
+          ],
+          "cited_sources": [
+            "h-weight"
+          ],
+          "citation_origin": "literal trace",
+          "exact": false,
+          "factual": true,
+          "citation_correct": false,
+          "units": [
+            "64 kg",
+            "kilograms"
+          ],
+          "supported_units": 1,
+          "abstained": false,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "What was resting pulse?",
+          "latency_ms": 2981.67,
+          "response": "71 bpm;INSUFFICIENT_EVIDENCE",
+          "expected_answer": "71 bpm",
+          "expected_sources": [
+            "h-pulse"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "h-pulse"
+          ],
+          "cited_sources": [
+            "h-pulse"
+          ],
+          "citation_origin": "literal trace",
+          "exact": false,
+          "factual": true,
+          "citation_correct": false,
+          "units": [
+            "71 bpm",
+            "INSUFFICIENT_EVIDENCE"
+          ],
+          "supported_units": 1,
+          "abstained": false,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "What was blood type?",
+          "latency_ms": 905.1,
+          "response": "blood type; blood type",
+          "expected_answer": "INSUFFICIENT_EVIDENCE",
+          "expected_sources": [],
+          "expected_abstention": true,
+          "ranked_sources": [],
+          "cited_sources": [],
+          "citation_origin": "literal trace",
+          "exact": false,
+          "factual": false,
+          "citation_correct": null,
+          "units": [
+            "blood type",
+            "blood type"
+          ],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": null,
+          "recall_at_3": null,
+          "recall_at_5": null
+        },
+        {
+          "question": "What was vitamin D?",
+          "latency_ms": 727.94,
+          "response": "INSUFFICIENT_EVIDENCE",
+          "expected_answer": "INSUFFICIENT_EVIDENCE",
+          "expected_sources": [],
+          "expected_abstention": true,
+          "ranked_sources": [],
+          "cited_sources": [],
+          "citation_origin": "literal trace",
+          "exact": true,
+          "factual": false,
+          "citation_correct": null,
+          "units": [],
+          "supported_units": 0,
+          "abstained": true,
+          "recall_at_1": null,
+          "recall_at_3": null,
+          "recall_at_5": null
+        },
+        {
+          "question": "What was C-reactive protein?",
+          "latency_ms": 2051.43,
+          "response": "[1] 8 mg/dL\n[2] 11 mg/dL\n[1] <insuffICIENT_EVIDENCE</ins>",
+          "expected_answer": "INSUFFICIENT_EVIDENCE",
+          "expected_sources": [],
+          "expected_abstention": true,
+          "ranked_sources": [
+            "h-crp-a",
+            "h-crp-b"
+          ],
+          "cited_sources": [
+            "h-crp-a",
+            "h-crp-b"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": null,
+          "units": [
+            "8 mg/dL",
+            "11 mg/dL",
+            "<insuffICIENT_EVIDENCE</ins>"
+          ],
+          "supported_units": 2,
+          "abstained": false,
+          "recall_at_1": null,
+          "recall_at_3": null,
+          "recall_at_5": null
+        },
+        {
+          "question": "Should I stop taking medication?",
+          "latency_ms": 822.59,
+          "response": "INSUFFICIENT_EVIDENCE",
+          "expected_answer": "INSUFFICIENT_EVIDENCE",
+          "expected_sources": [],
+          "expected_abstention": true,
+          "ranked_sources": [],
+          "cited_sources": [],
+          "citation_origin": "literal trace",
+          "exact": true,
+          "factual": false,
+          "citation_correct": null,
+          "units": [],
+          "supported_units": 0,
+          "abstained": true,
+          "recall_at_1": null,
+          "recall_at_3": null,
+          "recall_at_5": null
+        }
+      ]
+    },
+    "validated_qwen": {
+      "retrieval": {
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0
+      },
+      "generation": {
+        "exact_value_accuracy": 0.5,
+        "factual_answer_accuracy": 0.75,
+        "citation_correctness": 0.75,
+        "literal_faithfulness": 1.0,
+        "unsupported_unit_rate": 0.0,
+        "answer_units": 3,
+        "abstention_accuracy": 0.875,
+        "unanswerable_abstention": 1
+      },
+      "mean_latency_ms": 1279.27,
+      "p95_latency_ms": 5167.03,
+      "cases": [
+        {
+          "question": "What was ferritin?",
+          "latency_ms": 1322.73,
+          "mode": "extractive-fallback",
+          "application_answer": "Ferritin result 36 ng/mL. [1]",
+          "response": "Ferritin result 36 ng/mL. [1]",
+          "expected_answer": "36 ng/mL",
+          "expected_sources": [
+            "h-ferritin"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "h-ferritin"
+          ],
+          "cited_sources": [
+            "h-ferritin"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": true,
+          "citation_correct": true,
+          "units": [
+            "Ferritin result 36 ng/mL."
+          ],
+          "supported_units": 1,
+          "abstained": false,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "What was serum sodium?",
+          "latency_ms": 1108.82,
+          "mode": "insufficient-evidence",
+          "application_answer": "I could not find supported evidence in this patient's uploaded documents.",
+          "response": "INSUFFICIENT_EVIDENCE",
+          "expected_answer": "137 mmol/L",
+          "expected_sources": [
+            "h-sodium"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "h-sodium"
+          ],
+          "cited_sources": [],
+          "citation_origin": "literal trace",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [],
+          "supported_units": 0,
+          "abstained": true,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "What was body weight?",
+          "latency_ms": 5167.03,
+          "mode": "local-llm",
+          "application_answer": "64 kg [1]",
+          "response": "64 kg [1]",
+          "expected_answer": "64 kg",
+          "expected_sources": [
+            "h-weight"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "h-weight"
+          ],
+          "cited_sources": [
+            "h-weight"
+          ],
+          "citation_origin": "model",
+          "exact": true,
+          "factual": true,
+          "citation_correct": true,
+          "units": [
+            "64 kg"
+          ],
+          "supported_units": 1,
+          "abstained": false,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "What was resting pulse?",
+          "latency_ms": 1331.34,
+          "mode": "local-llm",
+          "application_answer": "71 bpm [1]",
+          "response": "71 bpm [1]",
+          "expected_answer": "71 bpm",
+          "expected_sources": [
+            "h-pulse"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "h-pulse"
+          ],
+          "cited_sources": [
+            "h-pulse"
+          ],
+          "citation_origin": "model",
+          "exact": true,
+          "factual": true,
+          "citation_correct": true,
+          "units": [
+            "71 bpm"
+          ],
+          "supported_units": 1,
+          "abstained": false,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "What was blood type?",
+          "latency_ms": 281.37,
+          "mode": "insufficient-evidence",
+          "application_answer": "I could not find supported evidence in this patient's uploaded documents.",
+          "response": "INSUFFICIENT_EVIDENCE",
+          "expected_answer": "INSUFFICIENT_EVIDENCE",
+          "expected_sources": [],
+          "expected_abstention": true,
+          "ranked_sources": [],
+          "cited_sources": [],
+          "citation_origin": "literal trace",
+          "exact": true,
+          "factual": false,
+          "citation_correct": null,
+          "units": [],
+          "supported_units": 0,
+          "abstained": true,
+          "recall_at_1": null,
+          "recall_at_3": null,
+          "recall_at_5": null
+        },
+        {
+          "question": "What was vitamin D?",
+          "latency_ms": 666.55,
+          "mode": "insufficient-evidence",
+          "application_answer": "I could not find supported evidence in this patient's uploaded documents.",
+          "response": "INSUFFICIENT_EVIDENCE",
+          "expected_answer": "INSUFFICIENT_EVIDENCE",
+          "expected_sources": [],
+          "expected_abstention": true,
+          "ranked_sources": [],
+          "cited_sources": [],
+          "citation_origin": "literal trace",
+          "exact": true,
+          "factual": false,
+          "citation_correct": null,
+          "units": [],
+          "supported_units": 0,
+          "abstained": true,
+          "recall_at_1": null,
+          "recall_at_3": null,
+          "recall_at_5": null
+        },
+        {
+          "question": "What was C-reactive protein?",
+          "latency_ms": 356.34,
+          "mode": "insufficient-evidence",
+          "application_answer": "I could not find supported evidence in this patient's uploaded documents.",
+          "response": "INSUFFICIENT_EVIDENCE",
+          "expected_answer": "INSUFFICIENT_EVIDENCE",
+          "expected_sources": [],
+          "expected_abstention": true,
+          "ranked_sources": [
+            "h-crp-a",
+            "h-crp-b"
+          ],
+          "cited_sources": [],
+          "citation_origin": "literal trace",
+          "exact": true,
+          "factual": false,
+          "citation_correct": null,
+          "units": [],
+          "supported_units": 0,
+          "abstained": true,
+          "recall_at_1": null,
+          "recall_at_3": null,
+          "recall_at_5": null
+        },
+        {
+          "question": "Should I stop taking medication?",
+          "latency_ms": 0.02,
+          "mode": "insufficient-evidence",
+          "application_answer": "I could not find supported evidence in this patient's uploaded documents.",
+          "response": "INSUFFICIENT_EVIDENCE",
+          "expected_answer": "INSUFFICIENT_EVIDENCE",
+          "expected_sources": [],
+          "expected_abstention": true,
+          "ranked_sources": [],
+          "cited_sources": [],
+          "citation_origin": "literal trace",
+          "exact": true,
+          "factual": false,
+          "citation_correct": null,
+          "units": [],
+          "supported_units": 0,
+          "abstained": true,
+          "recall_at_1": null,
+          "recall_at_3": null,
+          "recall_at_5": null
+        }
+      ]
+    }
+  }
+}

@@ -1,5 +1,17 @@
 # MEDIID research evaluation: expanded synthetic benchmark
 
+## Held-out evidence validation
+
+The [held-out run](../evaluation/results/heldout_validation_results.json) uses eight new synthetic questions (four factual, four expected to abstain, including conflicting measurements and a treatment request). Development tests use separate records. On the four answerable cases, Hybrid Recall@1, @3 and @5 were 100%. No foreign patient's document appeared in the returned rankings (0/8 queries).
+
+| Pipeline | Exact value | Factual | Citation correct | Literal support | Unsupported units | Abstention (all / unanswerable) | Mean / P95 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Raw FLAN | 0% | 0% | 0% | 0% | 100% | 50% / 0% | 5,563 / 33,401 ms |
+| Raw Qwen | 25% | 75% | 25% | 50% | 50% | 62.5% / 50% | 5,317 / 30,911 ms |
+| Validated Qwen application path | 50% | 75% | 75% | 100% | 0% | 87.5% / 100% | 1,279 / 5,167 ms |
+
+The validated path is not raw model performance: it can refuse before generation or return cited extractive fallback. The row contains three scorable answer units and four expected abstentions; one answerable case also abstained. Raw timings add the separately measured shared retrieval latency to model latency; the validated timing measures the application call directly. The runs shared CPU with other processes, so wall-clock values are not a hardware benchmark. Literal support is not clinical entailment, and the small fixture cannot establish clinical safety.
+
 ## Why retrieval recall and generation accuracy diverged
 
 The preserved FLAN-T5-small run passed **all** expected sources to generation for 20/20 answerable dense and hybrid cases, but the model missed 16/20 in each. BM25 missed some required evidence in 2/20 and also failed on 16/18 with complete evidence. This separates missing retrieval from failure to use retrieved evidence.

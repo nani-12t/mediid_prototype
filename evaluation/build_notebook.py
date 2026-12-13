@@ -108,10 +108,16 @@ print(comparison_prompt(case.question, [chunk.text for chunk in ranking]))
 print("Baseline artifact SHA-256:", fingerprint)"""),
         markdown("## Stronger model inference\nRun a genuine Ollama generation on a separate development record, then exercise the application's existing evidence/citation gate."),
         code("""import os
+import gc
+from app.ai import embedding_model, local_generator
 from evaluation.generation_study import QWEN, qwen_raw
 from evaluation.evaluate import CHUNKS
 from app.rag import answer
 
+# Limit simultaneous weights on small machines before starting the Ollama runner.
+embedding_model.cache_clear()
+local_generator.cache_clear()
+gc.collect()
 qwen = os.getenv("STUDY_OLLAMA_MODEL", QWEN)
 question, passages = DEV[0]
 print("Raw generation:", qwen_raw(qwen, comparison_prompt(question, passages)))
@@ -140,6 +146,23 @@ for system, run in comparison.items():
     for row in wrong[:4]:
         print(row["question"], "expected:", row["expected_answer"], "generated:", repr(row["response"]))"""),
         markdown("## Research conclusions and limitations\nSee [the research report](../docs/RESEARCH_REPORT.md#controlled-model-comparison) for measured comparisons and attribution. This is a single CPU run with a reused synthetic benchmark and literal—not clinical—faithfulness scoring. Model, quantization, tokenizer, and serving stack differ; the study does not isolate model weights alone."),
+    ])
+    notebook.cells.extend([
+        markdown("## Held-out evidence validation\nEight new synthetic questions are not used for prompt tuning. Raw FLAN and Qwen responses are distinguished from validated outputs and labeled fallbacks."),
+        code("""heldout = json.loads((study_dir / "heldout_validation_results.json").read_text(encoding="utf-8"))
+print("Isolation:", heldout["patient_isolation"])
+for mode, metrics in heldout["modes"].items():
+    print(mode, metrics["retrieval"], metrics["generation"],
+          {"mean_ms": metrics["mean_latency_ms"], "p95_ms": metrics["p95_latency_ms"]})"""),
+        code("""from evaluation.datasets.heldout import RECORDS
+from evaluation.evaluate import ExampleChunk
+
+conflicting = [ExampleChunk(key, key, 1, 1, text)
+               for key, text in RECORDS.items() if key.startswith("h-crp-")]
+decision = answer("What was C-reactive protein?", conflicting,
+                  {chunk.id: chunk.id + ".pdf" for chunk in conflicting}, mode="bm25", generate=True)
+assert not decision["citations"]
+print("Contradictory evidence:", decision["answer"])"""),
     ])
     path = Path(__file__).resolve().parents[1] / "notebooks" / "rag_and_ai.ipynb"
     nbf.write(notebook, path)
