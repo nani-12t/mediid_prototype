@@ -28,14 +28,18 @@ The API documentation is at http://127.0.0.1:8000/docs. Uploads, Chroma vectors 
 
 `RAG_MODE=hybrid` combines local BAAI/bge-small-en-v1.5 embeddings (384 dimensions), patient-filtered Chroma cosine search, BM25 and reciprocal-rank fusion. Model weights download on first inference. Patient evidence search remains extractive. Doctor draft summaries run local `google/flan-t5-small` generation only after the evidence gate; generated text is accepted only if it appears in a cited passage, otherwise the extractive answer is retained. All clinical summaries remain drafts until a doctor approves them. The LangGraph appointment interpreter is rules-based without a provider, with an optional OpenAI-compatible LLM path that has not been executed locally.
 
-The synthetic experiment notebook at `evaluation/rag_and_ai.ipynb` imports the application modules. Its saved outputs, `evaluation/results.json` and `evaluation/baseline_results.json` are small-fixture research checks, not clinical accuracy estimates. The no-context local LLM baseline is intentionally included to expose unsupported guesses. Rebuild and execute it with:
+See [implementation status](IMPLEMENTATION_STATUS.md) for exact model configuration and [the walkthrough](DEMO_WALKTHROUGH.md) for a local demo. The appointment graph only interprets intent and proposes slots; booking and cancellation require explicit portal confirmation and independent backend validation.
+
+The [expanded research report](evaluation/RESEARCH_REPORT.md) records 100 raw FLAN-T5-small generations across four modes plus five HTTP authorization attempts. The [notebook](evaluation/rag_and_ai.ipynb) reuses app modules and displays the saved results. The original extractive smoke tests and dashboard remain separate. With the existing Python 3.11 environment and dedicated test database:
 
 ```powershell
+./.venv311/Scripts/python.exe -m evaluation.benchmark
+./.venv311/Scripts/python.exe -m evaluation.access_check
 ./.venv311/Scripts/python.exe -m evaluation.build_notebook
-./.venv311/Scripts/python.exe -m evaluation.save_results
-./.venv311/Scripts/python.exe -m evaluation.llm_baseline
 ./.venv311/Scripts/python.exe -m evaluation.run_notebook
 ```
+
+Run `evaluation.benchmark --hosted` with the same Python command when a synthetic-data provider is configured via `LLM_API_KEY` and `LLM_MODEL` (optional `LLM_BASE_URL`). It writes a separate result and fails if the provider is not configured. Production dependency verification is `npm.cmd audit` followed by the frontend build.
 
 ```powershell
 ./.venv311/Scripts/python.exe -m pytest -q

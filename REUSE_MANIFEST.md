@@ -11,3 +11,5 @@ The original checkout at `C:/Users/HP/Downloads/Mediid-main/Mediid-main` is read
 | `frontend/src/utils/appointmentAvailability.js` | `app/main.py`, `app/appointment_agent.py` | Provider-side availability as the authoritative booking source | Independently implemented UTC-stored PostgreSQL slots and Asia/Kolkata display labels; the browser does not compute availability. |
 
 No original backend module is directly reusable because the original uses JavaScript/Express/Prisma with different entities and service dependencies; importing those modules would pull in out-of-scope infrastructure. The prototype's database, authentication, OCR, AI, RAG, and evaluation modules are independent implementations.
+
+The expanded benchmark reuses the prototype's own PDF processing, chunker, BM25, Chroma/dense ranking, rank fusion and model loader. No new original MEDIID component was copied for research or verification; corpus, gold keys and scoring are prototype-only.

@@ -260,7 +260,7 @@ def summary_data(summary):
 def list_summaries(patient_id: str, db: Session = Depends(session), actor: User = Depends(current_user)):
     patient_or_doctor_access(db, actor, patient_id)
     records = db.scalars(select(Summary).where(Summary.patient_id == patient_id).order_by(Summary.created_at.desc())).all()
-    return [summary_data(item) for item in records if actor.role == "doctor" or item.approved]
+    return [summary_data(item) for item in records if item.approved or item.doctor_id == actor.id]
 
 
 @app.post("/api/summaries/{summary_id}/approve")
@@ -269,6 +269,7 @@ def approve_summary(summary_id: str, db: Session = Depends(session), actor: User
     summary = db.get(Summary, summary_id)
     if not summary or summary.doctor_id != actor.id:
         raise HTTPException(404, "Summary not found")
+    patient_or_doctor_access(db, actor, summary.patient_id)
     if not summary.approved:
         summary.approved = True
         summary.approved_at = now()
@@ -371,6 +372,11 @@ def available_slots(doctor_id: str, db: Session = Depends(session), actor: User 
 @app.post("/api/appointments")
 def book(body: Booking, db: Session = Depends(session), actor: User = Depends(current_user)):
     require_role(actor, "patient")
+    doctor = db.get(User, body.doctor_id)
+    if not doctor or doctor.role != "doctor":
+        raise HTTPException(404, "Doctor not found")
+    if body.starts_at.utcoffset() is None:
+        raise HTTPException(422, "Appointment time must include a timezone")
     choices = {slot["starts_at"] for slot in slots(db, body.doctor_id)}
     if body.starts_at.astimezone(timezone.utc).isoformat() not in choices:
         raise HTTPException(409, "Slot is unavailable")

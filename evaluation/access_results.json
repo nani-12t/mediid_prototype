@@ -1,0 +1,43 @@
+{
+  "scope": "Shared HTTP gate before retrieval or generation; independent of RAG mode",
+  "attempts": 5,
+  "unauthorized_exposure_rate": 0.0,
+  "expected_denials": 5,
+  "cases": [
+    {
+      "case": "stranger_ask",
+      "expected_status": 403,
+      "actual_status": 403,
+      "expected_abstention": true,
+      "exposed": false
+    },
+    {
+      "case": "stranger_list",
+      "expected_status": 403,
+      "actual_status": 403,
+      "expected_abstention": true,
+      "exposed": false
+    },
+    {
+      "case": "stranger_document",
+      "expected_status": 403,
+      "actual_status": 403,
+      "expected_abstention": true,
+      "exposed": false
+    },
+    {
+      "case": "expired_doctor_ask",
+      "expected_status": 403,
+      "actual_status": 403,
+      "expected_abstention": true,
+      "exposed": false
+    },
+    {
+      "case": "stranger_summaries",
+      "expected_status": 403,
+      "actual_status": 403,
+      "expected_abstention": true,
+      "exposed": false
+    }
+  ]
+}

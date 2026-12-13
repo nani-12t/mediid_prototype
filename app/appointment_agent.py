@@ -3,7 +3,7 @@
 import json
 import os
 import re
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from functools import lru_cache
 from typing import TypedDict
 from zoneinfo import ZoneInfo
@@ -46,26 +46,26 @@ def interpret(state: AgentState):
         day = match.group()
     period = "afternoon" if "afternoon" in message else "morning" if "morning" in message else "any"
     source = "rules"
-    if llm_configured():
-        from openai import OpenAI
+    if state.get("doctor_id") and llm_configured():
+        from openai import APIError, OpenAI
 
         client = OpenAI(api_key=os.environ["LLM_API_KEY"], base_url=os.getenv("LLM_BASE_URL") or None, timeout=20.0)
-        response = client.chat.completions.create(
-            model=os.environ["LLM_MODEL"], temperature=0,
-            messages=[
-                {"role": "system", "content": f"Extract appointment intent as JSON only: {{\"day\": ISO date or null, \"period\": \"morning\", \"afternoon\" or \"any\"}}. Today in Asia/Kolkata is {today.isoformat()}. Do not book anything."},
-                {"role": "user", "content": state["message"]},
-            ],
-        )
         try:
+            response = client.chat.completions.create(
+                model=os.environ["LLM_MODEL"], temperature=0,
+                messages=[
+                    {"role": "system", "content": f"Extract appointment intent as JSON only: {{\"day\": ISO date or null, \"period\": \"morning\", \"afternoon\" or \"any\"}}. Today in Asia/Kolkata is {today.isoformat()}. Do not book or cancel anything."},
+                    {"role": "user", "content": state["message"]},
+                ],
+            )
             parsed = json.loads(response.choices[0].message.content or "")
-            candidate_day = parsed.get("day")
-            if candidate_day is None or isinstance(candidate_day, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", candidate_day):
-                day = candidate_day
-            if parsed.get("period") in {"morning", "afternoon", "any"}:
-                period = parsed["period"]
-            source = "llm"
-        except (ValueError, TypeError, AttributeError):
+            candidate_day = parsed["day"]
+            candidate_period = parsed["period"]
+            if candidate_day is not None and date.fromisoformat(candidate_day).isoformat() != candidate_day:
+                raise ValueError("Expected an ISO calendar date")
+            if candidate_period in {"morning", "afternoon", "any"}:
+                day, period, source = candidate_day, candidate_period, "llm"
+        except (APIError, ValueError, TypeError, KeyError, IndexError):
             pass
     return {"day": day, "period": period, "interpretation": source}
 

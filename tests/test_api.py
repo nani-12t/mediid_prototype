@@ -55,6 +55,7 @@ def test_patient_doctor_document_workflow():
     assert response.json()["extraction_method"] == "pdf-text"
     assert client.get("/api/documents/" + document_id, headers=stranger_headers).status_code == 403
     query = {"question": "What was the hemoglobin result?"}
+    assert client.post(f"/api/patients/{ids[0]}/ask", headers=stranger_headers, json=query).status_code == 403
     evidence = client.post(f"/api/patients/{ids[0]}/ask", headers=doctor_headers, json=query)
     assert evidence.status_code == 200, evidence.text
     assert evidence.json()["citations"][0]["document_id"] == document_id
@@ -63,6 +64,14 @@ def test_patient_doctor_document_workflow():
     summary_id = summary.json()["id"]
     assert client.get(f"/api/patients/{ids[0]}/summaries", headers=patient_headers).json() == []
     assert client.post(f"/api/summaries/{summary_id}/approve", headers=patient_headers).status_code == 403
+    with SessionLocal.begin() as db:
+        other_doctor = User(email="test.other.doctor@prototype.test", name="Other Doctor", role="doctor", password_hash=hasher.hash("SyntheticPassword!2026"))
+        db.add(other_doctor)
+        db.flush()
+        db.add(Appointment(patient_id=ids[0], doctor_id=other_doctor.id, starts_at=datetime.now(timezone.utc) + timedelta(days=1)))
+    other_headers = auth("test.other.doctor@prototype.test")
+    assert client.get(f"/api/patients/{ids[0]}/summaries", headers=other_headers).json() == []
+    assert client.post(f"/api/summaries/{summary_id}/approve", headers=other_headers).status_code == 404
     assert client.post(f"/api/summaries/{summary_id}/approve", headers=doctor_headers).status_code == 200
     assert len(client.get(f"/api/patients/{ids[0]}/summaries", headers=patient_headers).json()) == 1
     encounter = client.post(f"/api/patients/{ids[0]}/encounters", headers=doctor_headers, json={"subjective": "Synthetic fatigue", "assessment": "Review laboratory result", "plan": "Follow-up consultation"})
@@ -78,19 +87,27 @@ def test_patient_doctor_document_workflow():
     with SessionLocal.begin() as db:
         db.add(Appointment(patient_id=ids[1], doctor_id=ids[2], starts_at=datetime.now(timezone.utc) - timedelta(days=31), status="completed"))
     assert client.post(f"/api/patients/{ids[1]}/ask", headers=doctor_headers, json=query).status_code == 403
-    agent = client.post("/api/appointments/agent", headers=patient_headers, json={"message": "tomorrow morning", "doctor_id": ids[2]})
+    before = client.get("/api/appointments", headers=patient_headers).json()
+    agent = client.post("/api/appointments/agent", headers=patient_headers, json={"message": "morning", "doctor_id": ids[2]})
     assert agent.status_code == 200, agent.text
     assert agent.json()["suggestions"]
+    assert client.get("/api/appointments", headers=patient_headers).json() == before
     slot = agent.json()["suggestions"][0]
+    assert client.post("/api/appointments", headers=patient_headers, json={"doctor_id": ids[1], "starts_at": slot["starts_at"]}).status_code == 404
     booking = client.post("/api/appointments", headers=patient_headers, json={"doctor_id": ids[2], "starts_at": slot["starts_at"]})
     assert booking.status_code == 200, booking.text
     duplicate = client.post("/api/appointments", headers=patient_headers, json={"doctor_id": ids[2], "starts_at": slot["starts_at"]})
     assert duplicate.status_code == 409
+    assert client.post(f"/api/appointments/{booking.json()['id']}/cancel", headers=stranger_headers).status_code == 404
     cancelled = client.post(f"/api/appointments/{booking.json()['id']}/cancel", headers=patient_headers)
     assert cancelled.status_code == 200, cancelled.text
     assert cancelled.json()["status"] == "cancelled"
     rebooked = client.post("/api/appointments", headers=patient_headers, json={"doctor_id": ids[2], "starts_at": slot["starts_at"]})
     assert rebooked.status_code == 200, rebooked.text
+    with SessionLocal.begin() as db:
+        for item in db.scalars(select(Appointment).where(Appointment.doctor_id == ids[2], Appointment.patient_id == ids[0])):
+            item.status = "cancelled"
+    assert client.post(f"/api/summaries/{summary_id}/approve", headers=doctor_headers).status_code == 403
 
 
 def test_research_evaluation_is_reproducible():
