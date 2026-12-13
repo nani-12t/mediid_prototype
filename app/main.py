@@ -1,7 +1,11 @@
 import hashlib
+import base64
+import io
+import json
 import os
 import re
 import uuid
+from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Optional
@@ -18,18 +22,21 @@ from .auth import current_user, hasher, patient_or_doctor_access, session, token
 from .appointment_agent import find_appointments
 from .db import Base, engine
 from .documents import chunk_pages, extract
-from .models import Appointment, Chunk, Document, Summary, User, Vital, now
+from .migrations import upgrade
+from .models import Appointment, Chunk, Document, Encounter, Prescription, Summary, User, Vital, now
 from .rag import answer
 
 
-app = FastAPI(title="MEDIID Prototype API", version="0.1.0")
+@asynccontextmanager
+async def lifespan(application):
+    Base.metadata.create_all(engine)
+    upgrade()
+    yield
+
+
+app = FastAPI(title="MEDIID Prototype API", version="0.1.0", lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins=[os.getenv("CORS_ORIGIN", "http://localhost:5173")], allow_credentials=False, allow_methods=["GET", "POST"], allow_headers=["Authorization", "Content-Type"])
 LOCAL_TZ = ZoneInfo("Asia/Kolkata")
-
-
-@app.on_event("startup")
-def startup():
-    Base.metadata.create_all(engine)
 
 
 class Login(BaseModel):
@@ -62,6 +69,21 @@ class Booking(BaseModel):
 class AgentRequest(BaseModel):
     message: str = Field(min_length=2, max_length=500)
     doctor_id: Optional[str] = None
+
+
+class EncounterInput(BaseModel):
+    appointment_id: Optional[str] = None
+    subjective: str = Field(default="", max_length=4000)
+    objective: str = Field(default="", max_length=4000)
+    assessment: str = Field(default="", max_length=4000)
+    plan: str = Field(default="", max_length=4000)
+
+
+class PrescriptionInput(BaseModel):
+    encounter_id: Optional[str] = None
+    medication: str = Field(min_length=2, max_length=200)
+    dosage: str = Field(min_length=2, max_length=200)
+    instructions: str = Field(default="", max_length=1000)
 
 
 def user_data(user):
@@ -117,6 +139,27 @@ def me(actor: User = Depends(current_user)):
     return user_data(actor)
 
 
+@app.get("/api/me/digital-id")
+def digital_id(actor: User = Depends(current_user)):
+    require_role(actor, "patient")
+    import qrcode
+
+    value = "MEDIID-PROTOTYPE:" + actor.id
+    image = qrcode.make(value)
+    output = io.BytesIO()
+    image.save(output, format="PNG")
+    return {"medical_id": actor.id, "qr_png_data_url": "data:image/png;base64," + base64.b64encode(output.getvalue()).decode("ascii")}
+
+
+@app.get("/api/research/evaluation")
+def research_evaluation(actor: User = Depends(current_user)):
+    require_role(actor, "doctor")
+    directory = Path(__file__).resolve().parent.parent / "evaluation"
+    results = json.loads((directory / "results.json").read_text(encoding="utf-8"))
+    baseline = json.loads((directory / "baseline_results.json").read_text(encoding="utf-8"))
+    return {"results": results, "scope": "Five synthetic answerable and three unanswerable snippets; not clinical validation", "llm_baseline": f"FLAN-T5-small, no-context exact value {baseline['answerable_exact_value_rate']:.0%}, abstention {baseline['unanswerable_abstention_rate']:.0%}", "faithfulness": "not formally measured", "unsupported_claim_rate": "not formally measured"}
+
+
 @app.get("/api/doctors")
 def doctors(db: Session = Depends(session), actor: User = Depends(current_user)):
     return [user_data(user) for user in db.scalars(select(User).where(User.role == "doctor").order_by(User.name))]
@@ -125,7 +168,7 @@ def doctors(db: Session = Depends(session), actor: User = Depends(current_user))
 @app.get("/api/patients")
 def patients(db: Session = Depends(session), actor: User = Depends(current_user)):
     require_role(actor, "doctor")
-    appointments = db.scalars(select(Appointment).where(Appointment.doctor_id == actor.id, Appointment.status != "cancelled")).all()
+    appointments = db.scalars(select(Appointment).where(Appointment.doctor_id == actor.id, Appointment.status != "cancelled", Appointment.starts_at >= now() - timedelta(days=30))).all()
     ids = {appointment.patient_id for appointment in appointments}
     return [user_data(user) for user in db.scalars(select(User).where(User.id.in_(ids)).order_by(User.name))]
 
@@ -197,7 +240,10 @@ def ask(patient_id: str, body: Question, db: Session = Depends(session), actor: 
 def draft_summary(patient_id: str, body: Question, db: Session = Depends(session), actor: User = Depends(current_user)):
     require_role(actor, "doctor")
     patient_or_doctor_access(db, actor, patient_id)
-    result = ask(patient_id, body, db, actor)
+    documents = db.scalars(select(Document).where(Document.patient_id == patient_id)).all()
+    names = {document.id: document.filename for document in documents}
+    chunks = db.scalars(select(Chunk).join(Document).where(Document.patient_id == patient_id)).all()
+    result = answer(body.question, chunks, names, patient_id=patient_id, generate=True)
     if not result["citations"]:
         raise HTTPException(422, "No cited evidence available for a draft")
     summary = Summary(patient_id=patient_id, doctor_id=actor.id, question=body.question, answer=result["answer"], citations=result["citations"])
@@ -228,6 +274,56 @@ def approve_summary(summary_id: str, db: Session = Depends(session), actor: User
         summary.approved_at = now()
         db.commit()
     return summary_data(summary)
+
+
+def encounter_data(item):
+    return {key: getattr(item, key) for key in ("id", "patient_id", "doctor_id", "appointment_id", "occurred_at", "subjective", "objective", "assessment", "plan")}
+
+
+@app.post("/api/patients/{patient_id}/encounters")
+def create_encounter(patient_id: str, body: EncounterInput, db: Session = Depends(session), actor: User = Depends(current_user)):
+    require_role(actor, "doctor")
+    patient_or_doctor_access(db, actor, patient_id)
+    if not any((body.subjective.strip(), body.objective.strip(), body.assessment.strip(), body.plan.strip())):
+        raise HTTPException(422, "Provide clinical encounter content")
+    if body.appointment_id:
+        appointment = db.get(Appointment, body.appointment_id)
+        if not appointment or (appointment.patient_id, appointment.doctor_id) != (patient_id, actor.id) or appointment.status == "cancelled":
+            raise HTTPException(422, "Appointment does not match this doctor and patient")
+    item = Encounter(patient_id=patient_id, doctor_id=actor.id, **body.model_dump())
+    db.add(item)
+    db.commit()
+    return encounter_data(item)
+
+
+@app.get("/api/patients/{patient_id}/encounters")
+def list_encounters(patient_id: str, db: Session = Depends(session), actor: User = Depends(current_user)):
+    patient_or_doctor_access(db, actor, patient_id)
+    return [encounter_data(item) for item in db.scalars(select(Encounter).where(Encounter.patient_id == patient_id).order_by(Encounter.occurred_at.desc()).limit(100))]
+
+
+def prescription_data(item):
+    return {key: getattr(item, key) for key in ("id", "patient_id", "doctor_id", "encounter_id", "medication", "dosage", "instructions", "issued_at")}
+
+
+@app.post("/api/patients/{patient_id}/prescriptions")
+def create_prescription(patient_id: str, body: PrescriptionInput, db: Session = Depends(session), actor: User = Depends(current_user)):
+    require_role(actor, "doctor")
+    patient_or_doctor_access(db, actor, patient_id)
+    if body.encounter_id:
+        encounter = db.get(Encounter, body.encounter_id)
+        if not encounter or (encounter.patient_id, encounter.doctor_id) != (patient_id, actor.id):
+            raise HTTPException(422, "Encounter does not match this doctor and patient")
+    item = Prescription(patient_id=patient_id, doctor_id=actor.id, **body.model_dump())
+    db.add(item)
+    db.commit()
+    return prescription_data(item)
+
+
+@app.get("/api/patients/{patient_id}/prescriptions")
+def list_prescriptions(patient_id: str, db: Session = Depends(session), actor: User = Depends(current_user)):
+    patient_or_doctor_access(db, actor, patient_id)
+    return [prescription_data(item) for item in db.scalars(select(Prescription).where(Prescription.patient_id == patient_id).order_by(Prescription.issued_at.desc()).limit(100))]
 
 
 def vital_data(vital):
@@ -292,6 +388,18 @@ def book(body: Booking, db: Session = Depends(session), actor: User = Depends(cu
 def appointments(db: Session = Depends(session), actor: User = Depends(current_user)):
     criterion = Appointment.patient_id == actor.id if actor.role == "patient" else Appointment.doctor_id == actor.id
     return [appointment_data(item, db) for item in db.scalars(select(Appointment).where(criterion).order_by(Appointment.starts_at.desc()).limit(100))]
+
+
+@app.post("/api/appointments/{appointment_id}/cancel")
+def cancel_appointment(appointment_id: str, db: Session = Depends(session), actor: User = Depends(current_user)):
+    appointment = db.get(Appointment, appointment_id)
+    if not appointment or actor.id not in {appointment.patient_id, appointment.doctor_id}:
+        raise HTTPException(404, "Appointment not found")
+    if appointment.status != "booked" or appointment.starts_at <= now():
+        raise HTTPException(409, "Only future booked appointments can be cancelled")
+    appointment.status = "cancelled"
+    db.commit()
+    return appointment_data(appointment, db)
 
 
 @app.post("/api/appointments/agent")

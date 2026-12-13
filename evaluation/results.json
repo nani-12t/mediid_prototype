@@ -7,8 +7,9 @@
     "retrieval_recall_at_1": 1.0,
     "retrieval_recall_at_3": 1.0,
     "answer_citation_recall": 1.0,
+    "citation_set_correctness": 1.0,
     "unanswerable_abstention_rate": 1.0,
-    "mean_answer_latency_ms": 0.3
+    "mean_answer_latency_ms": 5.1
   },
   "dense": {
     "dataset": "synthetic medical snippets",
@@ -18,8 +19,9 @@
     "retrieval_recall_at_1": 1.0,
     "retrieval_recall_at_3": 1.0,
     "answer_citation_recall": 1.0,
+    "citation_set_correctness": 1.0,
     "unanswerable_abstention_rate": 1.0,
-    "mean_answer_latency_ms": 4310.3
+    "mean_answer_latency_ms": 11616.1
   },
   "hybrid": {
     "dataset": "synthetic medical snippets",
@@ -29,7 +31,8 @@
     "retrieval_recall_at_1": 1.0,
     "retrieval_recall_at_3": 1.0,
     "answer_citation_recall": 1.0,
+    "citation_set_correctness": 1.0,
     "unanswerable_abstention_rate": 1.0,
-    "mean_answer_latency_ms": 434.5
+    "mean_answer_latency_ms": 527.8
   }
 }

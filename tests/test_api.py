@@ -34,6 +34,18 @@ def test_patient_doctor_document_workflow():
     patient_headers = auth("test.patient@prototype.test")
     stranger_headers = auth("test.stranger@prototype.test")
     doctor_headers = auth("test.doctor@prototype.test")
+    registration = client.post("/api/auth/register", json={"name": "New Synthetic Patient", "email": "new.patient@prototype.test", "password": "SyntheticPassword!2026", "role": "doctor"})
+    assert registration.status_code == 200
+    assert registration.json()["user"]["role"] == "patient"
+    digital_id = client.get("/api/me/digital-id", headers=patient_headers)
+    assert digital_id.status_code == 200
+    assert digital_id.json()["medical_id"] == ids[0]
+    assert digital_id.json()["qr_png_data_url"].startswith("data:image/png;base64,")
+    assert client.get("/api/me/digital-id", headers=doctor_headers).status_code == 403
+    assert client.get("/api/research/evaluation", headers=patient_headers).status_code == 403
+    evaluation = client.get("/api/research/evaluation", headers=doctor_headers)
+    assert evaluation.status_code == 200
+    assert evaluation.json()["results"]["hybrid"]["answerable_n"] == 5
     pdf = fitz.open()
     page = pdf.new_page()
     page.insert_text((72, 72), "Synthetic laboratory report. Hemoglobin 11.2 g/dL measured on 12 March 2026.")
@@ -53,9 +65,18 @@ def test_patient_doctor_document_workflow():
     assert client.post(f"/api/summaries/{summary_id}/approve", headers=patient_headers).status_code == 403
     assert client.post(f"/api/summaries/{summary_id}/approve", headers=doctor_headers).status_code == 200
     assert len(client.get(f"/api/patients/{ids[0]}/summaries", headers=patient_headers).json()) == 1
+    encounter = client.post(f"/api/patients/{ids[0]}/encounters", headers=doctor_headers, json={"subjective": "Synthetic fatigue", "assessment": "Review laboratory result", "plan": "Follow-up consultation"})
+    assert encounter.status_code == 200, encounter.text
+    assert len(client.get(f"/api/patients/{ids[0]}/encounters", headers=patient_headers).json()) == 1
+    prescription = client.post(f"/api/patients/{ids[0]}/prescriptions", headers=doctor_headers, json={"encounter_id": encounter.json()["id"], "medication": "Synthetic Medicine", "dosage": "5 mg daily"})
+    assert prescription.status_code == 200, prescription.text
+    assert len(client.get(f"/api/patients/{ids[0]}/prescriptions", headers=patient_headers).json()) == 1
+    assert client.post(f"/api/patients/{ids[0]}/prescriptions", headers=patient_headers, json={"medication": "Synthetic Medicine", "dosage": "5 mg"}).status_code == 403
     vital = client.post(f"/api/patients/{ids[0]}/vitals", headers=patient_headers, json={"systolic": 128, "diastolic": 82})
     assert vital.status_code == 200, vital.text
     assert client.get(f"/api/patients/{ids[0]}/vitals", headers=doctor_headers).json()[0]["systolic"] == 128
+    with SessionLocal.begin() as db:
+        db.add(Appointment(patient_id=ids[1], doctor_id=ids[2], starts_at=datetime.now(timezone.utc) - timedelta(days=31), status="completed"))
     assert client.post(f"/api/patients/{ids[1]}/ask", headers=doctor_headers, json=query).status_code == 403
     agent = client.post("/api/appointments/agent", headers=patient_headers, json={"message": "tomorrow morning", "doctor_id": ids[2]})
     assert agent.status_code == 200, agent.text
@@ -65,6 +86,11 @@ def test_patient_doctor_document_workflow():
     assert booking.status_code == 200, booking.text
     duplicate = client.post("/api/appointments", headers=patient_headers, json={"doctor_id": ids[2], "starts_at": slot["starts_at"]})
     assert duplicate.status_code == 409
+    cancelled = client.post(f"/api/appointments/{booking.json()['id']}/cancel", headers=patient_headers)
+    assert cancelled.status_code == 200, cancelled.text
+    assert cancelled.json()["status"] == "cancelled"
+    rebooked = client.post("/api/appointments", headers=patient_headers, json={"doctor_id": ids[2], "starts_at": slot["starts_at"]})
+    assert rebooked.status_code == 200, rebooked.text
 
 
 def test_research_evaluation_is_reproducible():

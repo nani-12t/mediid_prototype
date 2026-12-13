@@ -56,6 +56,7 @@ def patient_or_doctor_access(db, actor, patient_id):
 
     if actor.role == "patient" and actor.id == patient_id:
         return
-    if actor.role == "doctor" and db.scalar(select(Appointment.id).where(Appointment.doctor_id == actor.id, Appointment.patient_id == patient_id, Appointment.status != "cancelled").limit(1)):
+    cutoff = datetime.now(timezone.utc) - timedelta(days=30)
+    if actor.role == "doctor" and db.scalar(select(Appointment.id).where(Appointment.doctor_id == actor.id, Appointment.patient_id == patient_id, Appointment.status != "cancelled", Appointment.starts_at >= cutoff).limit(1)):
         return
     raise HTTPException(403, "Patient record access denied")

@@ -30,8 +30,26 @@ def llm_configured():
     return bool(os.getenv("LLM_API_KEY") and os.getenv("LLM_MODEL"))
 
 
+def local_llm_configured():
+    return bool(os.getenv("LOCAL_LLM_MODEL"))
+
+
+@lru_cache(maxsize=1)
+def local_generator():
+    from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
+
+    name = os.environ["LOCAL_LLM_MODEL"]
+    return AutoTokenizer.from_pretrained(name), AutoModelForSeq2SeqLM.from_pretrained(name)
+
+
 def generate_grounded_answer(question, evidence):
     """Return model text only when explicitly configured; never invent a provider."""
+    if not llm_configured() and local_llm_configured():
+        tokenizer, model = local_generator()
+        prompt = f"Answer using only the evidence. If it does not answer the question, say INSUFFICIENT_EVIDENCE. Evidence: {' '.join(evidence)} Question: {question} Answer:"
+        inputs = tokenizer(prompt, return_tensors="pt", truncation=True, max_length=512)
+        output = model.generate(**inputs, max_new_tokens=96, do_sample=False)
+        return tokenizer.decode(output[0], skip_special_tokens=True).strip()
     if not llm_configured():
         return None
     from openai import OpenAI

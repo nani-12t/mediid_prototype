@@ -37,6 +37,7 @@ def run(mode="bm25", *, measure_latency=False):
     top_one = 0
     top_three = 0
     cited = 0
+    correct_citation_sets = 0
     latencies = []
     for query, expected in CASES:
         started = perf_counter()
@@ -45,9 +46,10 @@ def run(mode="bm25", *, measure_latency=False):
         top_three += expected in ranked
         response = answer(query, CHUNKS, names, patient_id="synthetic-evaluation", mode=mode)
         cited += any(citation["document_id"] == expected for citation in response["citations"])
+        correct_citation_sets += bool(response["citations"]) and all(citation["document_id"] == expected for citation in response["citations"])
         latencies.append((perf_counter() - started) * 1000)
     abstained = sum(not answer(query, CHUNKS, names, patient_id="synthetic-evaluation", mode=mode)["citations"] for query in UNANSWERABLE)
-    result = {"dataset": "synthetic medical snippets", "retrieval_mode": mode, "answerable_n": len(CASES), "unanswerable_n": len(UNANSWERABLE), "retrieval_recall_at_1": top_one / len(CASES), "retrieval_recall_at_3": top_three / len(CASES), "answer_citation_recall": cited / len(CASES), "unanswerable_abstention_rate": abstained / len(UNANSWERABLE)}
+    result = {"dataset": "synthetic medical snippets", "retrieval_mode": mode, "answerable_n": len(CASES), "unanswerable_n": len(UNANSWERABLE), "retrieval_recall_at_1": top_one / len(CASES), "retrieval_recall_at_3": top_three / len(CASES), "answer_citation_recall": cited / len(CASES), "citation_set_correctness": correct_citation_sets / len(CASES), "unanswerable_abstention_rate": abstained / len(UNANSWERABLE)}
     if measure_latency:
         result["mean_answer_latency_ms"] = round(sum(latencies) / len(latencies), 1)
     return result

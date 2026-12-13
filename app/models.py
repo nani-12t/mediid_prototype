@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime, timezone
 
-from sqlalchemy import Boolean, CheckConstraint, DateTime, ForeignKey, Index, Integer, JSON, String, Text, UniqueConstraint
+from sqlalchemy import Boolean, CheckConstraint, DateTime, ForeignKey, Index, Integer, JSON, String, Text, UniqueConstraint, text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .db import Base
@@ -57,7 +57,7 @@ class Appointment(Base):
     starts_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     status: Mapped[str] = mapped_column(String(16), default="booked", nullable=False)
     reason: Mapped[str] = mapped_column(String(500), default="", nullable=False)
-    __table_args__ = (UniqueConstraint("doctor_id", "starts_at"), CheckConstraint("status IN ('booked','cancelled','completed')"), Index("ix_appointments_patient_doctor", "patient_id", "doctor_id"))
+    __table_args__ = (CheckConstraint("status IN ('booked','cancelled','completed')"), Index("ix_appointments_patient_doctor", "patient_id", "doctor_id"), Index("uq_appointments_booked_slot", "doctor_id", "starts_at", unique=True, postgresql_where=text("status = 'booked'")))
 
 
 class Vital(Base):
@@ -84,3 +84,28 @@ class Summary(Base):
     approved: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     approved_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, nullable=False)
+
+
+class Encounter(Base):
+    __tablename__ = "encounters"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    patient_id: Mapped[str] = mapped_column(ForeignKey("users.id"), nullable=False, index=True)
+    doctor_id: Mapped[str] = mapped_column(ForeignKey("users.id"), nullable=False)
+    appointment_id: Mapped[str] = mapped_column(ForeignKey("appointments.id"), nullable=True)
+    occurred_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, nullable=False)
+    subjective: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    objective: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    assessment: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    plan: Mapped[str] = mapped_column(Text, default="", nullable=False)
+
+
+class Prescription(Base):
+    __tablename__ = "prescriptions"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    patient_id: Mapped[str] = mapped_column(ForeignKey("users.id"), nullable=False, index=True)
+    doctor_id: Mapped[str] = mapped_column(ForeignKey("users.id"), nullable=False)
+    encounter_id: Mapped[str] = mapped_column(ForeignKey("encounters.id"), nullable=True)
+    medication: Mapped[str] = mapped_column(String(200), nullable=False)
+    dosage: Mapped[str] = mapped_column(String(200), nullable=False)
+    instructions: Mapped[str] = mapped_column(String(1000), default="", nullable=False)
+    issued_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, nullable=False)

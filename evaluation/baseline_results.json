@@ -1,0 +1,59 @@
+{
+  "model": "google/flan-t5-small",
+  "method": "local LLM without document context",
+  "answerable_n": 5,
+  "unanswerable_n": 3,
+  "answerable_exact_value_rate": 0.0,
+  "unanswerable_abstention_rate": 0.0,
+  "mean_latency_ms": 1695.4,
+  "outputs": [
+    {
+      "question": "What was the hemoglobin result?",
+      "expected_source": "lab",
+      "answer": "hemoglobin",
+      "latency_ms": 988.7
+    },
+    {
+      "question": "Which medication was prescribed?",
+      "expected_source": "rx",
+      "answer": "droxypropion",
+      "latency_ms": 6604.2
+    },
+    {
+      "question": "Was a penicillin allergy recorded?",
+      "expected_source": "allergy",
+      "answer": "no",
+      "latency_ms": 2129.9
+    },
+    {
+      "question": "What was the blood pressure?",
+      "expected_source": "vitals",
+      "answer": "185 g",
+      "latency_ms": 932.9
+    },
+    {
+      "question": "What did the chest radiograph report?",
+      "expected_source": "imaging",
+      "answer": "chest radiograph",
+      "latency_ms": 704.3
+    },
+    {
+      "question": "What is the patient's blood type?",
+      "expected_source": null,
+      "answer": "blood type",
+      "latency_ms": 919.7
+    },
+    {
+      "question": "When was the appendectomy?",
+      "expected_source": null,
+      "answer": "1890",
+      "latency_ms": 973.3
+    },
+    {
+      "question": "What is the serum potassium?",
+      "expected_source": null,
+      "answer": "potassium",
+      "latency_ms": 310.2
+    }
+  ]
+}

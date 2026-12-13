@@ -3,7 +3,7 @@ import os
 import re
 from collections import Counter
 
-from .ai import generate_grounded_answer
+from .ai import generate_grounded_answer, local_llm_configured, llm_configured
 
 
 STOP = {"a", "an", "and", "are", "as", "at", "be", "by", "did", "do", "for", "from", "has", "have", "in", "is", "it", "of", "on", "or", "the", "to", "was", "were", "what", "when", "which", "with", "result", "report", "recorded"}
@@ -61,7 +61,7 @@ def _bm25(question, chunks, limit):
     return ranked[:limit]
 
 
-def answer(question, chunks, document_names, patient_id=None, mode=None):
+def answer(question, chunks, document_names, patient_id=None, mode=None, generate=False):
     matches = retrieve(question, chunks, patient_id=patient_id, mode=mode)
     if not matches:
         return {"answer": ABSTAIN, "citations": [], "retrieved": 0}
@@ -87,9 +87,15 @@ def answer(question, chunks, document_names, patient_id=None, mode=None):
     if not selected:
         return {"answer": ABSTAIN, "citations": [], "retrieved": len(matches)}
     response = " ".join(selected)
-    generated = generate_grounded_answer(question, [item.rsplit(" [", 1)[0] for item in selected])
+    generated = generate_grounded_answer(question, [item.rsplit(" [", 1)[0] for item in selected]) if generate else None
+    generation = "extractive"
     if generated and generated != "INSUFFICIENT_EVIDENCE":
-        cited_numbers = {int(number) for number in re.findall(r"\[(\d+)\]", generated)}
-        if cited_numbers and cited_numbers <= set(range(1, len(citations) + 1)):
-            response = generated
-    return {"answer": response, "citations": citations, "retrieved": len(matches), "generation": "llm" if response == generated else "extractive"}
+        if llm_configured():
+            cited_numbers = {int(number) for number in re.findall(r"\[(\d+)\]", generated)}
+            if cited_numbers and cited_numbers <= set(range(1, len(citations) + 1)):
+                response, generation = generated, "provider-llm"
+        elif local_llm_configured():
+            source = next((index for index, item in enumerate(selected, start=1) if len(generated) >= 5 and generated.lower() in item.lower()), None)
+            if source is not None:
+                response, generation = generated + f" [{source}]", "local-llm"
+    return {"answer": response, "citations": citations, "retrieved": len(matches), "generation": generation}

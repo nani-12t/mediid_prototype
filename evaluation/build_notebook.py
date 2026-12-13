@@ -16,6 +16,8 @@ def build():
         nbf.v4.new_code_cell("results = run_all()\nresults"),
         nbf.v4.new_code_cell("names = {chunk.document_id: chunk.document_id + '.pdf' for chunk in CHUNKS}\nfor question, expected in CASES:\n    result = answer(question, CHUNKS, names, patient_id='synthetic-evaluation', mode='hybrid')\n    print(question, '=>', result['answer'], '| source:', [c['document_id'] for c in result['citations']])"),
         nbf.v4.new_code_cell("for question in UNANSWERABLE:\n    result = answer(question, CHUNKS, names, patient_id='synthetic-evaluation', mode='hybrid')\n    print(question, '=>', result['answer'])"),
+        nbf.v4.new_code_cell("from app.ai import local_llm_configured\nif local_llm_configured():\n    draft = answer('What was the hemoglobin result?', CHUNKS, names, patient_id='synthetic-evaluation', mode='hybrid', generate=True)\n    print('Doctor draft generation:', draft['generation'], draft['answer'], draft['citations'])\nelse:\n    print('Local generative model not configured')"),
+        nbf.v4.new_code_cell("from pathlib import Path\nimport json\nbaseline_path = root / 'evaluation' / 'baseline_results.json'\nif baseline_path.exists():\n    baseline = json.loads(baseline_path.read_text())\n    print('No-context local LLM baseline exact-value rate:', baseline['answerable_exact_value_rate'])\n    print('No-context unanswerable abstention rate:', baseline['unanswerable_abstention_rate'])\nelse:\n    print('No-context baseline not yet executed')"),
     ]
     path = Path(__file__).with_name("rag_and_ai.ipynb")
     nbf.write(notebook, path)

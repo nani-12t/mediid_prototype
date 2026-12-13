@@ -26,12 +26,14 @@ npm.cmd run dev
 
 The API documentation is at http://127.0.0.1:8000/docs. Uploads, Chroma vectors and Hugging Face model weights stay under ignored `data/`; do not use real patient data. The demo accounts created by `app.seed` are synthetic and printed by the seed command. Tests run only against the separately configured `mediid_prototype_test` database and reject any other database name.
 
-`RAG_MODE=hybrid` combines local BAAI/bge-small-en-v1.5 embeddings (384 dimensions), patient-filtered Chroma cosine search, BM25 and reciprocal-rank fusion. The model weights download on first inference. Without `LLM_API_KEY` and `LLM_MODEL`, clinical answers are labeled extractive and the LangGraph appointment interpreter is labeled rules-based. With an OpenAI-compatible provider configured, model-generated text is accepted only when it cites retrieved evidence; all clinical summaries remain drafts until a doctor approves them. The provider path has not yet been executed locally.
+`RAG_MODE=hybrid` combines local BAAI/bge-small-en-v1.5 embeddings (384 dimensions), patient-filtered Chroma cosine search, BM25 and reciprocal-rank fusion. Model weights download on first inference. Patient evidence search remains extractive. Doctor draft summaries run local `google/flan-t5-small` generation only after the evidence gate; generated text is accepted only if it appears in a cited passage, otherwise the extractive answer is retained. All clinical summaries remain drafts until a doctor approves them. The LangGraph appointment interpreter is rules-based without a provider, with an optional OpenAI-compatible LLM path that has not been executed locally.
 
-The synthetic experiment notebook at `evaluation/rag_and_ai.ipynb` imports the application modules. Its saved outputs and `evaluation/results.json` are small-fixture research checks, not clinical accuracy estimates. Rebuild and execute it with:
+The synthetic experiment notebook at `evaluation/rag_and_ai.ipynb` imports the application modules. Its saved outputs, `evaluation/results.json` and `evaluation/baseline_results.json` are small-fixture research checks, not clinical accuracy estimates. The no-context local LLM baseline is intentionally included to expose unsupported guesses. Rebuild and execute it with:
 
 ```powershell
 ./.venv311/Scripts/python.exe -m evaluation.build_notebook
+./.venv311/Scripts/python.exe -m evaluation.save_results
+./.venv311/Scripts/python.exe -m evaluation.llm_baseline
 ./.venv311/Scripts/python.exe -m evaluation.run_notebook
 ```
 
