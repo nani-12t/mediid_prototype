@@ -4,12 +4,12 @@ Independent, synthetic-data clinical prototype. The original MEDIID checkout is 
 
 ## Local setup (PowerShell)
 
-Use Python 3.11, PostgreSQL 15+, Node.js and npm. Create a fresh virtual environment on each machine; do not copy the ignored local environment.
+Use Python 3.11, PostgreSQL 15+, Node.js, npm and `uv`. Create a fresh virtual environment on each machine; do not copy the ignored local environment.
 
 ```powershell
 Copy-Item .env.example .env
 py -3.11 -m venv .venv311
-./.venv311/Scripts/python.exe -m pip install -r requirements.txt
+uv pip install --python ./.venv311/Scripts/python.exe -r requirements.txt
 # Create independent mediid_prototype and mediid_prototype_test databases.
 # Set DATABASE_URL, TEST_DATABASE_URL and a unique JWT_SECRET in .env.
 ./.venv311/Scripts/python.exe -m app.seed
@@ -24,7 +24,16 @@ npm.cmd install
 npm.cmd run dev
 ```
 
-The API documentation is at http://127.0.0.1:8000/docs. Uploads are stored only in `UPLOAD_DIR`; do not use real patient data. The demo accounts created by `app.seed` are synthetic and printed by the seed command. The research evaluation uses synthetic fixtures only. Tests run only against the separately configured `mediid_prototype_test` database and reject any other database name.
+The API documentation is at http://127.0.0.1:8000/docs. Uploads, Chroma vectors and Hugging Face model weights stay under ignored `data/`; do not use real patient data. The demo accounts created by `app.seed` are synthetic and printed by the seed command. Tests run only against the separately configured `mediid_prototype_test` database and reject any other database name.
+
+`RAG_MODE=hybrid` combines local BAAI/bge-small-en-v1.5 embeddings (384 dimensions), patient-filtered Chroma cosine search, BM25 and reciprocal-rank fusion. The model weights download on first inference. Without `LLM_API_KEY` and `LLM_MODEL`, clinical answers are labeled extractive and the LangGraph appointment interpreter is labeled rules-based. With an OpenAI-compatible provider configured, model-generated text is accepted only when it cites retrieved evidence; all clinical summaries remain drafts until a doctor approves them. The provider path has not yet been executed locally.
+
+The synthetic experiment notebook at `evaluation/rag_and_ai.ipynb` imports the application modules. Its saved outputs and `evaluation/results.json` are small-fixture research checks, not clinical accuracy estimates. Rebuild and execute it with:
+
+```powershell
+./.venv311/Scripts/python.exe -m evaluation.build_notebook
+./.venv311/Scripts/python.exe -m evaluation.run_notebook
+```
 
 ```powershell
 ./.venv311/Scripts/python.exe -m pytest -q

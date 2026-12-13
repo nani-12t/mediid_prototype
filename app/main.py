@@ -15,6 +15,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from .auth import current_user, hasher, patient_or_doctor_access, session, token, verify_password
+from .appointment_agent import find_appointments
 from .db import Base, engine
 from .documents import chunk_pages, extract
 from .models import Appointment, Chunk, Document, Summary, User, Vital, now
@@ -189,7 +190,7 @@ def ask(patient_id: str, body: Question, db: Session = Depends(session), actor: 
     documents = db.scalars(select(Document).where(Document.patient_id == patient_id)).all()
     names = {document.id: document.filename for document in documents}
     chunks = db.scalars(select(Chunk).join(Document).where(Document.patient_id == patient_id)).all()
-    return answer(body.question, chunks, names)
+    return answer(body.question, chunks, names, patient_id=patient_id)
 
 
 @app.post("/api/patients/{patient_id}/summaries")
@@ -297,19 +298,4 @@ def appointments(db: Session = Depends(session), actor: User = Depends(current_u
 def appointment_agent(body: AgentRequest, db: Session = Depends(session), actor: User = Depends(current_user)):
     require_role(actor, "patient")
     doctors = db.scalars(select(User).where(User.role == "doctor")).all()
-    doctor = next((item for item in doctors if item.id == body.doctor_id), None) if body.doctor_id else next((item for item in doctors if item.name.lower() in body.message.lower()), None)
-    if not doctor:
-        return {"message": "Choose a doctor to see available appointment times.", "suggestions": [], "needs_doctor": True}
-    message = body.message.lower()
-    choices = slots(db, doctor.id)
-    if "tomorrow" in message:
-        target = (datetime.now(LOCAL_TZ) + timedelta(days=1)).date().isoformat()
-        choices = [slot for slot in choices if datetime.fromisoformat(slot["starts_at"]).astimezone(LOCAL_TZ).date().isoformat() == target]
-    elif "today" in message:
-        target = datetime.now(LOCAL_TZ).date().isoformat()
-        choices = [slot for slot in choices if datetime.fromisoformat(slot["starts_at"]).astimezone(LOCAL_TZ).date().isoformat() == target]
-    if "afternoon" in message:
-        choices = [slot for slot in choices if datetime.fromisoformat(slot["starts_at"]).astimezone(LOCAL_TZ).hour >= 12]
-    elif "morning" in message:
-        choices = [slot for slot in choices if datetime.fromisoformat(slot["starts_at"]).astimezone(LOCAL_TZ).hour < 12]
-    return {"message": "Select a time to confirm the booking." if choices else "No matching times in the next seven days.", "suggestions": choices[:5], "needs_doctor": False, "doctor_id": doctor.id}
+    return find_appointments(body.message, body.doctor_id, [user_data(doctor) for doctor in doctors], {doctor.id: slots(db, doctor.id) for doctor in doctors})

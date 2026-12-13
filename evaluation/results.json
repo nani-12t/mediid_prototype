@@ -1,0 +1,35 @@
+{
+  "bm25": {
+    "dataset": "synthetic medical snippets",
+    "retrieval_mode": "bm25",
+    "answerable_n": 5,
+    "unanswerable_n": 3,
+    "retrieval_recall_at_1": 1.0,
+    "retrieval_recall_at_3": 1.0,
+    "answer_citation_recall": 1.0,
+    "unanswerable_abstention_rate": 1.0,
+    "mean_answer_latency_ms": 0.3
+  },
+  "dense": {
+    "dataset": "synthetic medical snippets",
+    "retrieval_mode": "dense",
+    "answerable_n": 5,
+    "unanswerable_n": 3,
+    "retrieval_recall_at_1": 1.0,
+    "retrieval_recall_at_3": 1.0,
+    "answer_citation_recall": 1.0,
+    "unanswerable_abstention_rate": 1.0,
+    "mean_answer_latency_ms": 4310.3
+  },
+  "hybrid": {
+    "dataset": "synthetic medical snippets",
+    "retrieval_mode": "hybrid",
+    "answerable_n": 5,
+    "unanswerable_n": 3,
+    "retrieval_recall_at_1": 1.0,
+    "retrieval_recall_at_3": 1.0,
+    "answer_citation_recall": 1.0,
+    "unanswerable_abstention_rate": 1.0,
+    "mean_answer_latency_ms": 434.5
+  }
+}
