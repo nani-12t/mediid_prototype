@@ -6,15 +6,12 @@ import json
 from pathlib import Path
 from time import perf_counter
 
-from app.ai import local_generator, ollama_generate
+from app.ai import local_generator
 from evaluation.benchmark import MODES, PATIENT, aggregate, load_chunks, save, score
 from evaluation.datasets.gold import CASES
+from evaluation.inference import CONTEXT_TOKENS, FLAN, NEW_TOKENS, QWEN, comparison_prompt, flan_raw, qwen_raw
 
 DATA = Path(__file__).parent / "results"
-FLAN = "google/flan-t5-small"
-QWEN = "qwen2.5:0.5b"
-CONTEXT_TOKENS = 512
-NEW_TOKENS = 48
 # Development-only checks, not drawn from the evaluation corpus or scored.
 DEV = (
     ("What concentration was recorded?", ["Synthetic record: chloride 101 mmol/L."]),
@@ -30,18 +27,6 @@ def baseline_prompt(question, evidence):
         "For comparisons, give both values in question order, separated by a semicolon. "
         "If unavailable, say INSUFFICIENT_EVIDENCE. "
         f"Question: {question} Evidence: {context} Answer:"
-    )
-
-
-def comparison_prompt(question, evidence):
-    passages = "\n".join(f"[{i}] {text}" for i, text in enumerate(evidence, 1)) or "(no documents)"
-    return (
-        "Answer the question using only the records below. Do not infer or advise. "
-        "If the records do not contain the answer, output only INSUFFICIENT_EVIDENCE. "
-        "Otherwise copy the exact value with its unit, or the shortest relevant phrase. "
-        "For a comparison, provide both values in question order, separated by a semicolon. "
-        "After each value or phrase, cite its record as [number]. Do not write an explanation.\n"
-        f"Records:\n{passages}\nQuestion: {question}\nAnswer:"
     )
 
 
@@ -63,26 +48,6 @@ def frozen_cases():
             ranking = [chunks[source] for source in saved["ranked_sources"]]
             grouped[mode].append((case, saved, ranking))
     return grouped, atlas, hashlib.sha256(content).hexdigest()
-
-
-def flan_raw(name, prompt, max_new_tokens=NEW_TOKENS):
-    import torch
-
-    tokenizer, model = local_generator(name)
-    encoded = tokenizer(prompt, return_tensors="pt")
-    count = encoded["input_ids"].shape[-1]
-    if count > CONTEXT_TOKENS:
-        raise ValueError(f"FLAN context limit exceeded: {count}")
-    with torch.inference_mode():
-        generated = model.generate(**encoded, max_new_tokens=max_new_tokens, do_sample=False)
-    tokens = generated[0][1:]
-    return tokenizer.decode(tokens, skip_special_tokens=True).strip(), count, len(tokens), len(tokens) >= max_new_tokens
-
-
-def qwen_raw(name, prompt):
-    payload = ollama_generate(name, prompt, num_ctx=CONTEXT_TOKENS, max_new_tokens=NEW_TOKENS)
-    return (payload["message"]["content"].strip(), payload.get("prompt_eval_count"),
-            payload.get("eval_count"), payload.get("done_reason") == "length")
 
 
 def failure_split(rows, mode):

@@ -7,6 +7,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from ..auth import current_user, hasher, session, token, verify_password
 from ..models import User
+from ..research_models import ResearcherProfile
 from fastapi import APIRouter
 from ..schemas import Login, Register
 from .common import user_data, require_role
@@ -20,9 +21,12 @@ def register(body: Register, db: Session = Depends(session)):
     email = body.email.strip().lower()
     if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email) or len(body.password) < 12:
         raise HTTPException(422, "Valid email and password of at least 12 characters required")
-    user = User(email=email, name=body.name.strip(), role="patient", password_hash=hasher.hash(body.password))
+    user = User(email=email, name=body.name.strip(), role=body.role, password_hash=hasher.hash(body.password))
     db.add(user)
     try:
+        if user.role == "researcher":
+            db.flush()
+            db.add(ResearcherProfile(user_id=user.id))
         db.commit()
     except IntegrityError:
         db.rollback()

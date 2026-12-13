@@ -22,18 +22,19 @@ export default function Registration() {
     <div className="brand-mark">✳</div>
     <p className="eyebrow">MEDIID / RESEARCH PROTOTYPE</p>
     <h1>Begin your<br />health workspace.</h1>
-    <p>Create a synthetic patient account for the standalone prototype.</p>
+    <p>Create a synthetic patient or researcher account.</p>
     </div>
     <form key="register" className="login-card" onSubmit={register}>
-    <span className="eyebrow">PATIENT REGISTRATION</span>
+    <span className="eyebrow">PROTOTYPE REGISTRATION</span>
     <h2>Create an account</h2>
+    <label>Account type<select name="role"><option value="patient">Patient</option><option value="researcher">Researcher</option></select></label>
     <label>Name<input name="name" minLength="2" maxLength="120" required />
     </label>
     <label>Email<input name="email" type="email" required />
     </label>
     <label>Password<input name="password" type="password" minLength="12" required />
     </label>
-    <button disabled={busy} className="primary">Create patient account</button>{error && <p className="error">{error}</p>}<button type="button" className="text-button" onClick={() => navigate('/login')}>Already have an account? Sign in</button>
+    <button disabled={busy} className="primary">Create account</button>{error && <p className="error">{error}</p>}<button type="button" className="text-button" onClick={() => navigate('/login')}>Already have an account? Sign in</button>
     </form>
     </main>);
 }

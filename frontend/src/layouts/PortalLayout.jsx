@@ -8,9 +8,18 @@ export default function PortalLayout() {
   const { signOut } = useAuth();
   const { user, isDoctor, patientId, patients, setPatientId, error, notice, busy } = usePortal();
   const { pathname } = useLocation();
-  const nav = [
+  const researchRole = user.role === "researcher" || user.role === "reviewer";
+  const nav = researchRole ? [
+    ["overview", Activity, "Overview"],
+    ["requirements", FileText, "Requirements"],
+    ["submissions", Search, "Review submissions"],
+    ...(user.role === "researcher" ? [
+      ["datasets", ShieldCheck, "Approved datasets"], ["compensation", Activity, "Compensation"],
+      ["research", Search, "Research evaluation"], ["profile", Activity, "Profile"],
+    ] : []),
+  ] : [
     ['overview', Activity, 'Overview'],
-    ...(!isDoctor ? [['medical-id', ShieldCheck, 'Medical ID']] : []),
+    ...(!isDoctor ? [['medical-id', ShieldCheck, 'Medical ID'], ['opportunities', Search, 'Research opportunities'], ['my-submissions', FileText, 'My submissions']] : []),
     ['documents', FileText, 'Documents'], ['history', FileText, 'Medical history'],
     ['insights', Search, 'Evidence & summaries'], ['vitals', HeartPulse, 'Vitals'],
     ['appointments', CalendarDays, 'Appointments'],
@@ -19,7 +28,7 @@ export default function PortalLayout() {
   return <div className="shell">
     <aside className="sidebar">
       <div className="brand"><div className="brand-mark">&#10035;</div><div>MEDIID<span>PROTOTYPE</span></div></div>
-      <div className="portal-label">{isDoctor ? 'DOCTOR PORTAL' : 'PATIENT PORTAL'}</div>
+      <div className="portal-label">{user.role.toUpperCase()} PORTAL</div>
       <nav aria-label="Portal">{nav.map(([key, Icon, label]) => (
         <NavLink key={key} to={'/' + key}><Icon size={19} />{label}</NavLink>
       ))}</nav>
@@ -30,11 +39,11 @@ export default function PortalLayout() {
       </div>
     </aside>
     <main className="content">
-      <header><div><p className="eyebrow">{isDoctor ? 'CLINICAL WORKSPACE' : 'YOUR HEALTH WORKSPACE'}</p>
-        <h1>{nav.find(item => '/' + item[0] === pathname)?.[2]}</h1></div>
+      <header><div><p className="eyebrow">{researchRole || pathname === '/research' ? 'SYNTHETIC RESEARCH' : isDoctor ? 'CLINICAL WORKSPACE' : 'YOUR HEALTH WORKSPACE'}</p>
+        <h1>{nav.find(item => '/' + item[0] === pathname)?.[2] || 'Research requirement'}</h1></div>
         <div className="header-badge"><ShieldCheck size={17} /> Private prototype</div>
       </header>
-      {isDoctor && <label className="patient-select">Viewing patient
+      {isDoctor && pathname !== '/research' && pathname !== '/appointments' && <label className="patient-select">Viewing patient
         <select disabled={busy} value={patientId} onChange={event => setPatientId(event.target.value)}>
           {!patients.length && <option value="">No consultations with access</option>}
           {patients.map(patient => <option value={patient.id} key={patient.id}>{patient.name}</option>)}
@@ -42,7 +51,7 @@ export default function PortalLayout() {
       </label>}
       {error && <div role="alert" className="banner error">{error}</div>}
       {notice && <div role="status" className="banner success">{notice}</div>}
-      <Outlet key={patientId} />
+      <Outlet key={pathname === '/research' ? 'research' : patientId} />
     </main>
   </div>;
 }

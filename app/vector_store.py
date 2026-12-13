@@ -20,10 +20,10 @@ def collection():
     )
 
 
-def index_chunks(patient_id, chunks):
+def index_chunks(patient_id, chunks, *, index=None):
     if not chunks:
         return
-    collection().upsert(
+    (index if index is not None else collection()).upsert(
         ids=[chunk.id for chunk in chunks],
         documents=[chunk.text for chunk in chunks],
         embeddings=embed([chunk.text for chunk in chunks]),
@@ -31,11 +31,12 @@ def index_chunks(patient_id, chunks):
     )
 
 
-def dense_search(question, patient_id, chunks, limit=8):
+def dense_search(question, patient_id, chunks, limit=8, *, index=None):
     if not chunks:
         return []
-    index_chunks(patient_id, chunks)
-    response = collection().query(
+    store = index if index is not None else collection()
+    index_chunks(patient_id, chunks, index=store)
+    response = store.query(
         query_embeddings=embed([question], query=True),
         n_results=min(limit, len(chunks)),
         where={"patient_id": patient_id},

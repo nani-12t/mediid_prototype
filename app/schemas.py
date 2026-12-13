@@ -1,7 +1,7 @@
 """API request contracts."""
 
 from datetime import datetime
-from typing import Optional
+from typing import Literal, Optional
 
 from pydantic import BaseModel, Field
 
@@ -12,6 +12,7 @@ class Login(BaseModel):
 
 
 class Register(Login):
+    role: Literal["patient", "researcher"] = "patient"
     name: str = Field(min_length=2, max_length=120)
 
 
@@ -32,6 +33,7 @@ class VitalInput(BaseModel):
 
 
 class Booking(BaseModel):
+    consultation_type: Literal["in_person", "online"] = "in_person"
     doctor_id: str
     starts_at: datetime
     reason: str = Field(default="", max_length=500)

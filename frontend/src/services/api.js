@@ -6,6 +6,9 @@ export async function request(path, token, options = {}) {
     headers: { ...(options.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }), ...(token ? { Authorization: `Bearer ${token}` } : {}), ...options.headers }
   });
   const result = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(typeof result.detail === 'string' ? result.detail : 'Request failed');
+  if (!response.ok) {
+    const validation = Array.isArray(result.detail) ? result.detail.map(item => item.msg).filter(Boolean).join('; ') : '';
+    throw new Error(typeof result.detail === 'string' ? result.detail : validation || 'Request failed');
+  }
   return result;
 }

@@ -33,8 +33,8 @@ export default function Login() {
     </label>
     <label>Password<input name="password" type="password" defaultValue="PrototypeDemo!2026" required />
     </label>
-    <button disabled={busy} className="primary">Sign in</button>{error && <p className="error">{error}</p>}<button type="button" className="text-button" onClick={() => navigate('/register')}>Create a patient account</button>
-    <p className="hint">Patient: patient@prototype.test<br />Doctor: doctor@prototype.test<br />Password: PrototypeDemo!2026</p>
+    <button disabled={busy} className="primary">Sign in</button>{error && <p className="error">{error}</p>}<button type="button" className="text-button" onClick={() => navigate('/register')}>Create a patient or researcher account</button>
+    <p className="hint">Patient: patient@prototype.test<br />Doctor: doctor@prototype.test<br />Researcher: researcher@prototype.test<br />Reviewer: reviewer@prototype.test<br />Password: PrototypeDemo!2026</p>
     </form>
     </main>);
 }

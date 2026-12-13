@@ -6,5 +6,6 @@ export default function ProtectedRoute({ role }) {
   const { user, loading } = useAuth();
   if (loading) return <p role="status">Restoring your session...</p>;
   if (!user) return <Navigate to="/login" replace />;
-  return !role || user.role === role ? <Outlet /> : <Navigate to="/overview" replace />;
+  const allowed = !role || (Array.isArray(role) ? role.includes(user.role) : user.role === role);
+  return allowed ? <Outlet /> : <Navigate to="/overview" replace />;
 }

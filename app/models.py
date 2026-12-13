@@ -21,8 +21,9 @@ class User(Base):
     email: Mapped[str] = mapped_column(String(255), unique=True, nullable=False)
     name: Mapped[str] = mapped_column(String(120), nullable=False)
     role: Mapped[str] = mapped_column(String(16), nullable=False)
+    specialization: Mapped[str | None] = mapped_column(String(120), nullable=True)
     password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
-    __table_args__ = (CheckConstraint("role IN ('patient', 'doctor')"),)
+    __table_args__ = (CheckConstraint("role IN ('patient', 'doctor', 'researcher', 'reviewer')", name="ck_users_role"),)
 
 
 class Document(Base):
@@ -54,6 +55,8 @@ class Appointment(Base):
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
     patient_id: Mapped[str] = mapped_column(ForeignKey("users.id"), nullable=False)
     doctor_id: Mapped[str] = mapped_column(ForeignKey("users.id"), nullable=False)
+    consultation_type: Mapped[str] = mapped_column(String(16), default="in_person", server_default="in_person", nullable=False)
+    meeting_id: Mapped[str | None] = mapped_column(String(64), unique=True, nullable=True)
     starts_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     status: Mapped[str] = mapped_column(String(16), default="booked", nullable=False)
     reason: Mapped[str] = mapped_column(String(500), default="", nullable=False)

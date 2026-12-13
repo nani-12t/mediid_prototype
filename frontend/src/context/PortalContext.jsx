@@ -9,10 +9,11 @@ const recordTypes = ['documents', 'vitals', 'summaries', 'encounters', 'prescrip
 export function PortalProvider({ children }) {
   const { user, token } = useAuth();
   const isDoctor = user.role === 'doctor';
+  const clinical = isDoctor || user.role === 'patient';
   const navigate = useNavigate();
   const [selection, setPatientId] = useState('');
   const [patients, setPatients] = useState([]);
-  const patientId = isDoctor ? (patients.some(item => item.id === selection) ? selection : patients[0]?.id || '') : user.id;
+  const patientId = isDoctor ? (patients.some(item => item.id === selection) ? selection : patients[0]?.id || '') : clinical ? user.id : "";
   const [workspace, setWorkspace] = useState({ appointments: [], doctors: [] });
   const [record, setRecord] = useState(null);
   const [error, setError] = useState('');
@@ -27,9 +28,10 @@ export function PortalProvider({ children }) {
   }
 
   useEffect(() => {
+    if (!clinical) return;
     let active = true;
     const endpoints = { appointments: '/appointments', doctors: '/doctors',
-      ...(isDoctor ? { patients: '/patients', research: '/research/evaluation' } : { digitalId: '/me/digital-id' }) };
+      ...(isDoctor ? { patients: '/patients' } : { digitalId: '/me/digital-id' }) };
     Object.entries(endpoints).forEach(([key, url]) => {
       call(url).then(value => {
         if (!active) return;
@@ -38,7 +40,7 @@ export function PortalProvider({ children }) {
       }).catch(exception => { if (active) setError(exception.message); });
     });
     return () => { active = false; };
-  }, [call, isDoctor]);
+  }, [call, isDoctor, clinical]);
 
   useEffect(() => {
     if (!patientId) return;

@@ -16,7 +16,7 @@ def terms(value):
     return [EQUIVALENTS.get(term, term) for term in re.findall(r"[a-z0-9]+", value.lower()) if len(term) > 1 and term not in STOP]
 
 
-def retrieve(question, chunks, limit=4, patient_id=None, mode=None):
+def retrieve(question, chunks, limit=4, patient_id=None, mode=None, *, dense_retriever=None):
     mode = mode or os.getenv("RAG_MODE", "hybrid" if patient_id else "bm25")
     if mode not in {"bm25", "dense", "hybrid"}:
         raise ValueError("RAG_MODE must be bm25, dense or hybrid")
@@ -25,7 +25,8 @@ def retrieve(question, chunks, limit=4, patient_id=None, mode=None):
             raise ValueError("Dense retrieval requires a patient_id")
         from .vector_store import dense_search
 
-        dense = dense_search(question, patient_id, chunks, limit=max(limit, 8))
+        search = dense_retriever or dense_search
+        dense = search(question, patient_id, chunks, limit=max(limit, 8))
         if mode == "dense":
             return [(score, chunk) for score, chunk in dense if score >= 0.55][:limit]
         lexical = _bm25(question, chunks, max(limit, 8))
@@ -66,6 +67,12 @@ def answer(question, chunks, document_names, patient_id=None, mode=None, generat
     if ADVICE.search(question):
         return {"answer": ABSTAIN, "citations": [], "retrieved": 0, "generation": "insufficient-evidence"}
     matches = retrieve(question, chunks, patient_id=patient_id, mode=mode)
+    return answer_from_matches(question, matches, document_names, generate=generate)
+
+
+def answer_from_matches(question, matches, document_names, *, generate=False, generator=None, generation_label=None):
+    if ADVICE.search(question):
+        return {"answer": ABSTAIN, "citations": [], "retrieved": 0, "generation": "insufficient-evidence"}
     if not matches:
         return {"answer": ABSTAIN, "citations": [], "retrieved": 0}
     selected = []
@@ -91,7 +98,8 @@ def answer(question, chunks, document_names, patient_id=None, mode=None, generat
     if not selected or conflicting_measurements(passages):
         return {"answer": ABSTAIN, "citations": [], "retrieved": len(matches)}
     response = " ".join(selected)
-    generated = generate_grounded_answer(question, passages) if generate else None
+    infer = generator or generate_grounded_answer
+    generated = infer(question, passages) if generate else None
     generation = "extractive"
     if generate:
         if generated and generated.strip().strip(".").upper() == "INSUFFICIENT_EVIDENCE":
@@ -101,7 +109,7 @@ def answer(question, chunks, document_names, patient_id=None, mode=None, generat
             span, source = validated
             response = span + " [1]"
             citations = [citations[source - 1]]
-            generation = "provider-llm" if llm_configured() else "local-llm"
+            generation = generation_label or ("provider-llm" if llm_configured() else "local-llm")
         else:
             generation = "extractive-fallback"
     return {"answer": response, "citations": citations, "retrieved": len(matches), "generation": generation}

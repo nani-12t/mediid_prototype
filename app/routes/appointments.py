@@ -1,3 +1,4 @@
+from secrets import token_hex
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 from fastapi import Depends, HTTPException
@@ -13,6 +14,7 @@ from .common import user_data, require_role
 
 
 from .consultations import consultation_status
+from .meeting import can_join
 
 
 router = APIRouter()
@@ -25,7 +27,7 @@ def appointment_data(appointment, db):
     doctor = db.get(User, appointment.doctor_id)
     patient = db.get(User, appointment.patient_id)
     status = consultation_status(appointment, db.get(ConsultationAccess, appointment.id), now())
-    return {"consultation_access": status, "id": appointment.id, "doctor_id": doctor.id, "doctor_name": doctor.name, "patient_id": patient.id, "patient_name": patient.name, "starts_at": appointment.starts_at, "status": appointment.status, "reason": appointment.reason}
+    return {"consultation_type": appointment.consultation_type, "join_available": can_join(appointment, now()), "consultation_access": status, "id": appointment.id, "doctor_id": doctor.id, "doctor_name": doctor.name, "patient_id": patient.id, "patient_name": patient.name, "starts_at": appointment.starts_at, "status": appointment.status, "reason": appointment.reason}
 
 
 def slots(db, doctor_id, days=7):
@@ -43,6 +45,7 @@ def slots(db, doctor_id, days=7):
 
 @router.get("/api/doctors/{doctor_id}/slots")
 def available_slots(doctor_id: str, db: Session = Depends(session), actor: User = Depends(current_user)):
+    require_role(actor, "patient", "doctor")
     doctor = db.get(User, doctor_id)
     if not doctor or doctor.role != "doctor":
         raise HTTPException(404, "Doctor not found")
@@ -66,7 +69,9 @@ def book(body: Booking, db: Session = Depends(session), actor: User = Depends(cu
     choices = {slot["starts_at"] for slot in slots(db, body.doctor_id)}
     if body.starts_at.astimezone(timezone.utc).isoformat() not in choices:
         raise HTTPException(409, "Slot is unavailable")
-    appointment = Appointment(patient_id=actor.id, doctor_id=body.doctor_id, starts_at=body.starts_at, reason=body.reason)
+    appointment = Appointment(patient_id=actor.id, doctor_id=body.doctor_id, starts_at=body.starts_at,
+                              reason=body.reason, consultation_type=body.consultation_type,
+                              meeting_id=token_hex(24) if body.consultation_type == "online" else None)
     db.add(appointment)
     try:
         db.commit()
@@ -78,12 +83,14 @@ def book(body: Booking, db: Session = Depends(session), actor: User = Depends(cu
 
 @router.get("/api/appointments")
 def appointments(db: Session = Depends(session), actor: User = Depends(current_user)):
+    require_role(actor, "patient", "doctor")
     criterion = Appointment.patient_id == actor.id if actor.role == "patient" else Appointment.doctor_id == actor.id
     return [appointment_data(item, db) for item in db.scalars(select(Appointment).where(criterion).order_by(Appointment.starts_at.desc()).limit(100))]
 
 
 @router.post("/api/appointments/{appointment_id}/cancel")
 def cancel_appointment(appointment_id: str, db: Session = Depends(session), actor: User = Depends(current_user)):
+    require_role(actor, "patient", "doctor")
     appointment = db.scalar(select(Appointment).where(Appointment.id == appointment_id).with_for_update())
     if not appointment or actor.id not in {appointment.patient_id, appointment.doctor_id}:
         raise HTTPException(404, "Appointment not found")

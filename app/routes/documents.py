@@ -66,6 +66,7 @@ def list_documents(patient_id: str, db: Session = Depends(session), actor: User 
 
 @router.get("/api/documents/{document_id}")
 def document_detail(document_id: str, db: Session = Depends(session), actor: User = Depends(current_user)):
+    require_role(actor, "patient", "doctor")
     document = db.get(Document, document_id)
     if not document:
         raise HTTPException(404, "Document not found")

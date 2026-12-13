@@ -1,4 +1,5 @@
 import React from 'react';
+import JoinConsultation from '../../components/clinical/JoinConsultation';
 import { usePortal } from '../../context/PortalContext';
 import { Activity, FileText, HeartPulse, CalendarDays } from 'lucide-react';
 export default function Dashboard() {
@@ -36,7 +37,7 @@ export default function Dashboard() {
     <div className="section-heading">
     <h3>Upcoming appointments</h3>
     <button className="text-button" onClick={() => setTab('appointments')}>View all →</button>
-    </div>{appointments.filter(item => item.status === 'booked').slice(0, 3).map(item => <div className="list-row" key={item.id}>
+    </div>{appointments.filter(item => item.status === 'booked' && new Date(item.starts_at).getTime() + 3600000 > Date.now()).sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at)).slice(0, 3).map(item => <div className="list-row" key={item.id}>
     <div className="row-icon">
     <CalendarDays size={18} />
     </div>
@@ -44,7 +45,8 @@ export default function Dashboard() {
     <strong>{isDoctor ? item.patient_name : item.doctor_name}</strong>
     <small>{new Date(item.starts_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}</small>
     </div>
-    <span className="pill">Booked</span>
+    <span className="pill">{item.consultation_type === 'online' ? 'Online' : 'In-person'}</span>
+    <JoinConsultation appointment={item} />
     </div>)}{!appointments.length && <p className="empty">No appointments yet.</p>}</section>
     </>);
 }

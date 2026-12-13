@@ -39,8 +39,7 @@ def test_patient_doctor_document_workflow():
     stranger_headers = auth("test.stranger@prototype.test")
     doctor_headers = auth("test.doctor@prototype.test")
     registration = client.post("/api/auth/register", json={"name": "New Synthetic Patient", "email": "new.patient@prototype.test", "password": "SyntheticPassword!2026", "role": "doctor"})
-    assert registration.status_code == 200
-    assert registration.json()["user"]["role"] == "patient"
+    assert registration.status_code == 422
     digital_id = client.get("/api/me/digital-id", headers=patient_headers)
     assert digital_id.status_code == 200
     assert digital_id.json()["medical_id"] == ids[0]

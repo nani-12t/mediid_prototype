@@ -15,6 +15,8 @@ import Vitals from './pages/patient/Vitals';
 import Appointments from './pages/patient/Appointments';
 import Evidence from './pages/doctor/Evidence';
 import Evaluation from './pages/research/Evaluation';
+import { ResearchDashboard, Requirements, RequirementForm, Submissions, Datasets, Compensation, Profile } from './pages/research/Marketplace';
+import Opportunities from './pages/patient/Opportunities';
 
 function Workspace() {
   const { user } = useAuth();
@@ -23,7 +25,9 @@ function Workspace() {
 
 function Overview() {
   const { user } = useAuth();
-  return user.role === 'doctor' ? <DoctorDashboard /> : <PatientDashboard />;
+  if (user.role === 'doctor') return <DoctorDashboard />;
+  if (user.role === 'patient') return <PatientDashboard />;
+  return <ResearchDashboard />;
 }
 
 export default function App() {
@@ -34,13 +38,32 @@ export default function App() {
       <Route element={<Workspace />}>
         <Route index element={<Navigate to="/overview" replace />} />
         <Route path="overview" element={<Overview />} />
-        <Route path="documents" element={<Documents />} />
-        <Route path="history" element={<MedicalHistory />} />
-        <Route path="insights" element={<Evidence />} />
-        <Route path="vitals" element={<Vitals />} />
-        <Route path="appointments" element={<Appointments />} />
-        <Route element={<ProtectedRoute role="patient" />}><Route path="medical-id" element={<MedicalId />} /></Route>
-        <Route element={<ProtectedRoute role="doctor" />}><Route path="research" element={<Evaluation />} /></Route>
+        <Route element={<ProtectedRoute role={['patient', 'doctor']} />}>
+          <Route path="documents" element={<Documents />} />
+          <Route path="history" element={<MedicalHistory />} />
+          <Route path="insights" element={<Evidence />} />
+          <Route path="vitals" element={<Vitals />} />
+          <Route path="appointments" element={<Appointments />} />
+        </Route>
+        <Route element={<ProtectedRoute role="patient" />}>
+          <Route path="medical-id" element={<MedicalId />} />
+          <Route path="opportunities" element={<Opportunities />} />
+          <Route path="my-submissions" element={<Submissions />} />
+        </Route>
+        <Route element={<ProtectedRoute role={['doctor', 'researcher']} />}>
+          <Route path="research" element={<Evaluation />} />
+        </Route>
+        <Route element={<ProtectedRoute role={['researcher', 'reviewer']} />}>
+          <Route path="requirements" element={<Requirements />} />
+          <Route path="submissions" element={<Submissions />} />
+        </Route>
+        <Route element={<ProtectedRoute role="researcher" />}>
+          <Route path="requirements/new" element={<RequirementForm />} />
+          <Route path="requirements/:id/edit" element={<RequirementForm />} />
+          <Route path="datasets" element={<Datasets />} />
+          <Route path="compensation" element={<Compensation />} />
+          <Route path="profile" element={<Profile />} />
+        </Route>
       </Route>
     </Route>
     <Route path="*" element={<Navigate to="/" replace />} />
