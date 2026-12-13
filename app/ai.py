@@ -35,20 +35,66 @@ def local_llm_configured():
 
 
 @lru_cache(maxsize=1)
-def local_generator():
+def local_generator(name=None):
     from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
 
-    name = os.environ["LOCAL_LLM_MODEL"]
+    name = name or os.environ["LOCAL_LLM_MODEL"]
     return AutoTokenizer.from_pretrained(name), AutoModelForSeq2SeqLM.from_pretrained(name)
+
+
+def ollama_generate(model, prompt, *, num_ctx=512, max_new_tokens=96):
+    """Call the explicitly configured local server, not the hosted provider."""
+    from urllib.parse import urlsplit
+
+    import httpx
+
+    base = os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434").rstrip("/")
+    url = urlsplit(base)
+    loopback = url.hostname in {"127.0.0.1", "localhost", "::1"}
+    extra_components = (url.username, url.password, url.path, url.query, url.fragment)
+    if url.scheme != "http" or not loopback or any(part for part in extra_components):
+        raise ValueError("OLLAMA_BASE_URL must be a loopback HTTP origin")
+    response = httpx.post(
+        base + "/api/chat",
+        json={"model": model, "messages": [{"role": "user", "content": prompt}],
+              "stream": False, "keep_alive": "2m",
+              "options": {"temperature": 0, "seed": 42, "repeat_penalty": 1.0,
+                          "num_ctx": num_ctx, "num_predict": max_new_tokens}},
+        timeout=float(os.getenv("OLLAMA_TIMEOUT_SECONDS", "90")),
+        trust_env=False,
+    )
+    response.raise_for_status()
+    payload = response.json()
+    if payload.get("done") is not True:
+        raise ValueError("Ollama did not complete the request")
+    return payload
 
 
 def generate_grounded_answer(question, evidence):
     """Return model text only when explicitly configured; never invent a provider."""
     if not llm_configured() and local_llm_configured():
-        tokenizer, model = local_generator()
         prompt = f"Answer using only the evidence. If it does not answer the question, say INSUFFICIENT_EVIDENCE. Evidence: {' '.join(evidence)} Question: {question} Answer:"
-        inputs = tokenizer(prompt, return_tensors="pt", truncation=True, max_length=512)
-        output = model.generate(**inputs, max_new_tokens=96, do_sample=False)
+        backend = os.getenv("LOCAL_LLM_BACKEND", "transformers")
+        input_limit = int(os.getenv("LOCAL_LLM_CONTEXT_TOKENS", "512"))
+        output_limit = int(os.getenv("LOCAL_LLM_MAX_NEW_TOKENS", "96"))
+        if backend == "ollama":
+            from httpx import HTTPError
+
+            prompt += " Copy only the shortest exact answer span, including any units. Do not add citations, explanations or recommendations."
+            try:
+                payload = ollama_generate(os.environ["LOCAL_LLM_MODEL"], prompt, num_ctx=input_limit,
+                                          max_new_tokens=output_limit)
+                if payload.get("done_reason") == "length":
+                    return None
+                return payload["message"]["content"].strip()
+            except (HTTPError, ValueError, KeyError, TypeError, AttributeError):
+                # The calling production RAG path retains its labeled extractive fallback.
+                return None
+        if backend != "transformers":
+            raise ValueError("LOCAL_LLM_BACKEND must be transformers or ollama")
+        tokenizer, model = local_generator()
+        inputs = tokenizer(prompt, return_tensors="pt", truncation=True, max_length=input_limit)
+        output = model.generate(**inputs, max_new_tokens=output_limit, do_sample=False)
         return tokenizer.decode(output[0], skip_special_tokens=True).strip()
     if not llm_configured():
         return None

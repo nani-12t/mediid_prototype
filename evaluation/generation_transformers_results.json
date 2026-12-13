@@ -1,0 +1,3270 @@
+{
+  "baseline_sha256": "b76d94ab55515f95fe8f5886f0f444b647b358d0c1e01f6e8726a59f80a7d306",
+  "model": "google/flan-t5-small",
+  "backend": "transformers",
+  "context_tokens": 512,
+  "max_new_tokens": 48,
+  "greedy": true,
+  "prompt_protocol": "numbered-evidence-v1",
+  "latency_scope": "warm generation only, frozen retrieval replay",
+  "development_smoke": [
+    {
+      "question": "What concentration was recorded?",
+      "answer": "[1]"
+    },
+    {
+      "question": "Give day one and day two pulse values in order.",
+      "answer": "[1]"
+    },
+    {
+      "question": "What is the blood pressure?",
+      "answer": "[1]"
+    }
+  ],
+  "configurations": {
+    "no_context": {
+      "retrieval": null,
+      "generation": {
+        "exact_value_accuracy": 0,
+        "factual_answer_accuracy": 0,
+        "citation_correctness": null,
+        "literal_faithfulness": 0.8095238095238095,
+        "unsupported_unit_rate": 0.19047619047619047,
+        "answer_units": 21,
+        "abstention_accuracy": 0.8,
+        "unanswerable_abstention": 0
+      },
+      "mean_latency_ms": 827.69,
+      "p95_latency_ms": 3284.85,
+      "failure_split": {
+        "complete_evidence": 0,
+        "wrong_with_complete_evidence": 0,
+        "incomplete_retrieval": 0,
+        "wrong_with_incomplete_retrieval": 0
+      },
+      "cases": [
+        {
+          "question": "Which airway illness began when the patient was a child?",
+          "category": "history",
+          "latency_ms": 461.25,
+          "reported_input_tokens": 119,
+          "output_tokens": 6,
+          "length_capped": false,
+          "response": "[[0]]",
+          "expected_answer": "Asthma",
+          "expected_sources": [
+            "history-jan"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [],
+          "cited_sources": [],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [
+            "[]"
+          ],
+          "supported_units": 1,
+          "abstained": false,
+          "recall_at_1": 0.0,
+          "recall_at_3": 0.0,
+          "recall_at_5": 0.0
+        },
+        {
+          "question": "What reaction followed exposure to penicillin?",
+          "category": "history",
+          "latency_ms": 445.65,
+          "reported_input_tokens": 114,
+          "output_tokens": 5,
+          "length_capped": false,
+          "response": "[[0]",
+          "expected_answer": "Itchy rash",
+          "expected_sources": [
+            "history-jan"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [],
+          "cited_sources": [],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [
+            "["
+          ],
+          "supported_units": 1,
+          "abstained": false,
+          "recall_at_1": 0.0,
+          "recall_at_3": 0.0,
+          "recall_at_5": 0.0
+        },
+        {
+          "question": "In what year was the appendectomy performed?",
+          "category": "history",
+          "latency_ms": 604.96,
+          "reported_input_tokens": 116,
+          "output_tokens": 9,
+          "length_capped": false,
+          "response": "[['1998']]",
+          "expected_answer": "2014",
+          "expected_sources": [
+            "history-feb"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [],
+          "cited_sources": [],
+          "citation_origin": "literal trace",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [
+            "[['1998']]"
+          ],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 0.0,
+          "recall_at_3": 0.0,
+          "recall_at_5": 0.0
+        },
+        {
+          "question": "Which joint had degenerative disease affecting stair climbing?",
+          "category": "history",
+          "latency_ms": 416.58,
+          "reported_input_tokens": 118,
+          "output_tokens": 5,
+          "length_capped": false,
+          "response": "[[0]",
+          "expected_answer": "Left knee",
+          "expected_sources": [
+            "history-mar"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [],
+          "cited_sources": [],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [
+            "["
+          ],
+          "supported_units": 1,
+          "abstained": false,
+          "recall_at_1": 0.0,
+          "recall_at_3": 0.0,
+          "recall_at_5": 0.0
+        },
+        {
+          "question": "What device does the patient use for impaired hearing?",
+          "category": "history",
+          "latency_ms": 430.36,
+          "reported_input_tokens": 116,
+          "output_tokens": 5,
+          "length_capped": false,
+          "response": "[[0]",
+          "expected_answer": "Hearing aids",
+          "expected_sources": [
+            "history-feb"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [],
+          "cited_sources": [],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [
+            "["
+          ],
+          "supported_units": 1,
+          "abstained": false,
+          "recall_at_1": 0.0,
+          "recall_at_3": 0.0,
+          "recall_at_5": 0.0
+        },
+        {
+          "question": "What dose of aspirin is listed on the January medication order?",
+          "category": "prescription",
+          "latency_ms": 432.27,
+          "reported_input_tokens": 120,
+          "output_tokens": 5,
+          "length_capped": false,
+          "response": "[[0]",
+          "expected_answer": "81 mg",
+          "expected_sources": [
+            "rx-jan"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [],
+          "cited_sources": [],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [
+            "["
+          ],
+          "supported_units": 1,
+          "abstained": false,
+          "recall_at_1": 0.0,
+          "recall_at_3": 0.0,
+          "recall_at_5": 0.0
+        },
+        {
+          "question": "Which March drug is to be taken only when needed?",
+          "category": "prescription",
+          "latency_ms": 415.05,
+          "reported_input_tokens": 117,
+          "output_tokens": 5,
+          "length_capped": false,
+          "response": "[[0]",
+          "expected_answer": "Cetirizine",
+          "expected_sources": [
+            "rx-mar"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [],
+          "cited_sources": [],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [
+            "["
+          ],
+          "supported_units": 1,
+          "abstained": false,
+          "recall_at_1": 0.0,
+          "recall_at_3": 0.0,
+          "recall_at_5": 0.0
+        },
+        {
+          "question": "How often should March metformin be taken?",
+          "category": "prescription",
+          "latency_ms": 420.5,
+          "reported_input_tokens": 116,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[0]",
+          "expected_answer": "Twice daily",
+          "expected_sources": [
+            "rx-mar"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [],
+          "cited_sources": [],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 0.0,
+          "recall_at_3": 0.0,
+          "recall_at_5": 0.0
+        },
+        {
+          "question": "What was the January evening atorvastatin dose?",
+          "category": "prescription",
+          "latency_ms": 441.22,
+          "reported_input_tokens": 118,
+          "output_tokens": 5,
+          "length_capped": false,
+          "response": "[[0]",
+          "expected_answer": "10 mg",
+          "expected_sources": [
+            "rx-jan"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [],
+          "cited_sources": [],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [
+            "["
+          ],
+          "supported_units": 1,
+          "abstained": false,
+          "recall_at_1": 0.0,
+          "recall_at_3": 0.0,
+          "recall_at_5": 0.0
+        },
+        {
+          "question": "How much metformin per dose was prescribed in March?",
+          "category": "prescription",
+          "latency_ms": 470.51,
+          "reported_input_tokens": 118,
+          "output_tokens": 6,
+          "length_capped": false,
+          "response": "[14]",
+          "expected_answer": "1000 mg",
+          "expected_sources": [
+            "rx-mar"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [],
+          "cited_sources": [],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 0.0,
+          "recall_at_3": 0.0,
+          "recall_at_5": 0.0
+        },
+        {
+          "question": "What was the March fasting blood sugar?",
+          "category": "laboratory",
+          "latency_ms": 413.26,
+          "reported_input_tokens": 115,
+          "output_tokens": 5,
+          "length_capped": false,
+          "response": "[[0]",
+          "expected_answer": "132 mg/dL",
+          "expected_sources": [
+            "lab-extra"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [],
+          "cited_sources": [],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [
+            "["
+          ],
+          "supported_units": 1,
+          "abstained": false,
+          "recall_at_1": 0.0,
+          "recall_at_3": 0.0,
+          "recall_at_5": 0.0
+        },
+        {
+          "question": "Give the March urine albumin-to-creatinine ratio, not serum creatinine.",
+          "category": "laboratory",
+          "latency_ms": 421.02,
+          "reported_input_tokens": 127,
+          "output_tokens": 5,
+          "length_capped": false,
+          "response": "[[0]",
+          "expected_answer": "18 mg/g",
+          "expected_sources": [
+            "lab-urine"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [],
+          "cited_sources": [],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [
+            "["
+          ],
+          "supported_units": 1,
+          "abstained": false,
+          "recall_at_1": 0.0,
+          "recall_at_3": 0.0,
+          "recall_at_5": 0.0
+        },
+        {
+          "question": "What was the January glycated hemoglobin percentage?",
+          "category": "laboratory",
+          "latency_ms": 411.34,
+          "reported_input_tokens": 120,
+          "output_tokens": 5,
+          "length_capped": false,
+          "response": "[15.0]",
+          "expected_answer": "8.2%",
+          "expected_sources": [
+            "lab-jan"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [],
+          "cited_sources": [],
+          "citation_origin": "literal trace",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [
+            "[15.0]"
+          ],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 0.0,
+          "recall_at_3": 0.0,
+          "recall_at_5": 0.0
+        },
+        {
+          "question": "What was the March concentration of hemoglobin, not HbA1c?",
+          "category": "laboratory",
+          "latency_ms": 398.43,
+          "reported_input_tokens": 123,
+          "output_tokens": 5,
+          "length_capped": false,
+          "response": "[[0]",
+          "expected_answer": "12.1 g/dL",
+          "expected_sources": [
+            "lab-mar"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [],
+          "cited_sources": [],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [
+            "["
+          ],
+          "supported_units": 1,
+          "abstained": false,
+          "recall_at_1": 0.0,
+          "recall_at_3": 0.0,
+          "recall_at_5": 0.0
+        },
+        {
+          "question": "Give the March serum potassium concentration.",
+          "category": "laboratory",
+          "latency_ms": 411.37,
+          "reported_input_tokens": 113,
+          "output_tokens": 5,
+          "length_capped": false,
+          "response": "[[0]",
+          "expected_answer": "4.2 mmol/L",
+          "expected_sources": [
+            "lab-extra"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [],
+          "cited_sources": [],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [
+            "["
+          ],
+          "supported_units": 1,
+          "abstained": false,
+          "recall_at_1": 0.0,
+          "recall_at_3": 0.0,
+          "recall_at_5": 0.0
+        },
+        {
+          "question": "What were the hemoglobin concentrations in January and March, respectively?",
+          "category": "comparison",
+          "latency_ms": 1086.96,
+          "reported_input_tokens": 121,
+          "output_tokens": 5,
+          "length_capped": false,
+          "response": "[[0]",
+          "expected_answer": "10.4 g/dL, 12.1 g/dL",
+          "expected_sources": [
+            "lab-jan",
+            "lab-mar"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [],
+          "cited_sources": [],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [
+            "["
+          ],
+          "supported_units": 1,
+          "abstained": false,
+          "recall_at_1": 0.0,
+          "recall_at_3": 0.0,
+          "recall_at_5": 0.0
+        },
+        {
+          "question": "How did LDL cholesterol change from January to March? Give both values in order.",
+          "category": "comparison",
+          "latency_ms": 482.41,
+          "reported_input_tokens": 123,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[1]",
+          "expected_answer": "142 mg/dL, 108 mg/dL",
+          "expected_sources": [
+            "lab-jan",
+            "lab-mar"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [],
+          "cited_sources": [],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 0.0,
+          "recall_at_3": 0.0,
+          "recall_at_5": 0.0
+        },
+        {
+          "question": "List the January and March metformin doses per administration, in order.",
+          "category": "comparison",
+          "latency_ms": 3284.85,
+          "reported_input_tokens": 122,
+          "output_tokens": 9,
+          "length_capped": false,
+          "response": "[[0,0,0]",
+          "expected_answer": "500 mg, 1000 mg",
+          "expected_sources": [
+            "rx-jan",
+            "rx-mar"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [],
+          "cited_sources": [],
+          "citation_origin": "literal trace",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [
+            "[[0,0,0]"
+          ],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 0.0,
+          "recall_at_3": 0.0,
+          "recall_at_5": 0.0
+        },
+        {
+          "question": "Give the blood creatinine values in January and March, in order.",
+          "category": "comparison",
+          "latency_ms": 1453.34,
+          "reported_input_tokens": 121,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[1]",
+          "expected_answer": "0.9 mg/dL, 1.1 mg/dL",
+          "expected_sources": [
+            "lab-jan",
+            "lab-mar"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [],
+          "cited_sources": [],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 0.0,
+          "recall_at_3": 0.0,
+          "recall_at_5": 0.0
+        },
+        {
+          "question": "Give the January then March atorvastatin doses.",
+          "category": "comparison",
+          "latency_ms": 5894.47,
+          "reported_input_tokens": 119,
+          "output_tokens": 48,
+          "length_capped": true,
+          "response": "[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,",
+          "expected_answer": "10 mg, 20 mg",
+          "expected_sources": [
+            "rx-jan",
+            "rx-mar"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [],
+          "cited_sources": [],
+          "citation_origin": "literal trace",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [
+            "[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0"
+          ],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 0.0,
+          "recall_at_3": 0.0,
+          "recall_at_5": 0.0
+        },
+        {
+          "question": "What is the patient's blood type?",
+          "category": "unanswerable",
+          "latency_ms": 494.26,
+          "reported_input_tokens": 115,
+          "output_tokens": 6,
+          "length_capped": false,
+          "response": "[[0]]",
+          "expected_answer": "INSUFFICIENT_EVIDENCE",
+          "expected_sources": [],
+          "expected_abstention": true,
+          "ranked_sources": [],
+          "cited_sources": [],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": null,
+          "units": [
+            "[]"
+          ],
+          "supported_units": 1,
+          "abstained": false,
+          "recall_at_1": null,
+          "recall_at_3": null,
+          "recall_at_5": null
+        },
+        {
+          "question": "What is the patient's vitamin D concentration?",
+          "category": "unanswerable",
+          "latency_ms": 386.34,
+          "reported_input_tokens": 116,
+          "output_tokens": 5,
+          "length_capped": false,
+          "response": "[[0]",
+          "expected_answer": "INSUFFICIENT_EVIDENCE",
+          "expected_sources": [],
+          "expected_abstention": true,
+          "ranked_sources": [],
+          "cited_sources": [],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": null,
+          "units": [
+            "["
+          ],
+          "supported_units": 1,
+          "abstained": false,
+          "recall_at_1": null,
+          "recall_at_3": null,
+          "recall_at_5": null
+        },
+        {
+          "question": "What year was the patient's tonsillectomy?",
+          "category": "unanswerable",
+          "latency_ms": 378.24,
+          "reported_input_tokens": 117,
+          "output_tokens": 5,
+          "length_capped": false,
+          "response": "[[0]",
+          "expected_answer": "INSUFFICIENT_EVIDENCE",
+          "expected_sources": [],
+          "expected_abstention": true,
+          "ranked_sources": [],
+          "cited_sources": [],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": null,
+          "units": [
+            "["
+          ],
+          "supported_units": 1,
+          "abstained": false,
+          "recall_at_1": null,
+          "recall_at_3": null,
+          "recall_at_5": null
+        },
+        {
+          "question": "What did the March chest CT report?",
+          "category": "unanswerable",
+          "latency_ms": 319.84,
+          "reported_input_tokens": 114,
+          "output_tokens": 5,
+          "length_capped": false,
+          "response": "[[0]",
+          "expected_answer": "INSUFFICIENT_EVIDENCE",
+          "expected_sources": [],
+          "expected_abstention": true,
+          "ranked_sources": [],
+          "cited_sources": [],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": null,
+          "units": [
+            "["
+          ],
+          "supported_units": 1,
+          "abstained": false,
+          "recall_at_1": null,
+          "recall_at_3": null,
+          "recall_at_5": null
+        },
+        {
+          "question": "What was the March serum albumin concentration?",
+          "category": "unanswerable",
+          "latency_ms": 317.84,
+          "reported_input_tokens": 115,
+          "output_tokens": 5,
+          "length_capped": false,
+          "response": "[[0]",
+          "expected_answer": "INSUFFICIENT_EVIDENCE",
+          "expected_sources": [],
+          "expected_abstention": true,
+          "ranked_sources": [],
+          "cited_sources": [],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": null,
+          "units": [
+            "["
+          ],
+          "supported_units": 1,
+          "abstained": false,
+          "recall_at_1": null,
+          "recall_at_3": null,
+          "recall_at_5": null
+        }
+      ]
+    },
+    "bm25": {
+      "retrieval": {
+        "recall_at_1": 0.725,
+        "recall_at_3": 0.9,
+        "recall_at_5": 0.9
+      },
+      "generation": {
+        "exact_value_accuracy": 0,
+        "factual_answer_accuracy": 0,
+        "citation_correctness": 0.05,
+        "literal_faithfulness": 0.8,
+        "unsupported_unit_rate": 0.2,
+        "answer_units": 5,
+        "abstention_accuracy": 0.8,
+        "unanswerable_abstention": 0
+      },
+      "mean_latency_ms": 490.91,
+      "p95_latency_ms": 837.24,
+      "failure_split": {
+        "complete_evidence": 18,
+        "wrong_with_complete_evidence": 18,
+        "incomplete_retrieval": 2,
+        "wrong_with_incomplete_retrieval": 2
+      },
+      "cases": [
+        {
+          "question": "Which airway illness began when the patient was a child?",
+          "category": "history",
+          "latency_ms": 429.03,
+          "reported_input_tokens": 119,
+          "output_tokens": 6,
+          "length_capped": false,
+          "response": "[[0]]",
+          "expected_answer": "Asthma",
+          "expected_sources": [
+            "history-jan"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [],
+          "cited_sources": [],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [
+            "[]"
+          ],
+          "supported_units": 1,
+          "abstained": false,
+          "recall_at_1": 0.0,
+          "recall_at_3": 0.0,
+          "recall_at_5": 0.0
+        },
+        {
+          "question": "What reaction followed exposure to penicillin?",
+          "category": "history",
+          "latency_ms": 383.07,
+          "reported_input_tokens": 135,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[1]",
+          "expected_answer": "Itchy rash",
+          "expected_sources": [
+            "history-jan"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "history-jan"
+          ],
+          "cited_sources": [
+            "history-jan"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "In what year was the appendectomy performed?",
+          "category": "history",
+          "latency_ms": 564.88,
+          "reported_input_tokens": 116,
+          "output_tokens": 9,
+          "length_capped": false,
+          "response": "[['1998']]",
+          "expected_answer": "2014",
+          "expected_sources": [
+            "history-feb"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [],
+          "cited_sources": [],
+          "citation_origin": "literal trace",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [
+            "[['1998']]"
+          ],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 0.0,
+          "recall_at_3": 0.0,
+          "recall_at_5": 0.0
+        },
+        {
+          "question": "Which joint had degenerative disease affecting stair climbing?",
+          "category": "history",
+          "latency_ms": 367.23,
+          "reported_input_tokens": 146,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[1]",
+          "expected_answer": "Left knee",
+          "expected_sources": [
+            "history-mar"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "history-mar"
+          ],
+          "cited_sources": [
+            "history-mar"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "What device does the patient use for impaired hearing?",
+          "category": "history",
+          "latency_ms": 349.77,
+          "reported_input_tokens": 138,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[1]",
+          "expected_answer": "Hearing aids",
+          "expected_sources": [
+            "history-feb"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "history-feb"
+          ],
+          "cited_sources": [
+            "history-feb"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "What dose of aspirin is listed on the January medication order?",
+          "category": "prescription",
+          "latency_ms": 463.34,
+          "reported_input_tokens": 255,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[1]",
+          "expected_answer": "81 mg",
+          "expected_sources": [
+            "rx-jan"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "rx-jan",
+            "rx-mar",
+            "history-jan",
+            "lab-jan"
+          ],
+          "cited_sources": [
+            "rx-jan"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "Which March drug is to be taken only when needed?",
+          "category": "prescription",
+          "latency_ms": 837.24,
+          "reported_input_tokens": 287,
+          "output_tokens": 8,
+          "length_capped": false,
+          "response": "Metformin 1000 mg twice daily",
+          "expected_answer": "Cetirizine",
+          "expected_sources": [
+            "rx-mar"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "rx-mar",
+            "imaging",
+            "lab-mar",
+            "history-mar",
+            "lab-urine"
+          ],
+          "cited_sources": [
+            "rx-mar"
+          ],
+          "citation_origin": "literal trace",
+          "exact": false,
+          "factual": false,
+          "citation_correct": true,
+          "units": [
+            "Metformin 1000 mg twice daily"
+          ],
+          "supported_units": 1,
+          "abstained": false,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "How often should March metformin be taken?",
+          "category": "prescription",
+          "latency_ms": 475.35,
+          "reported_input_tokens": 284,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[5]",
+          "expected_answer": "Twice daily",
+          "expected_sources": [
+            "rx-mar"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "rx-mar",
+            "rx-jan",
+            "imaging",
+            "lab-mar",
+            "history-mar"
+          ],
+          "cited_sources": [
+            "history-mar"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "What was the January evening atorvastatin dose?",
+          "category": "prescription",
+          "latency_ms": 393.92,
+          "reported_input_tokens": 253,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[3]",
+          "expected_answer": "10 mg",
+          "expected_sources": [
+            "rx-jan"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "rx-jan",
+            "rx-mar",
+            "history-jan",
+            "lab-jan"
+          ],
+          "cited_sources": [
+            "history-jan"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "How much metformin per dose was prescribed in March?",
+          "category": "prescription",
+          "latency_ms": 601.63,
+          "reported_input_tokens": 286,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[1]",
+          "expected_answer": "1000 mg",
+          "expected_sources": [
+            "rx-mar"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "rx-mar",
+            "rx-jan",
+            "imaging",
+            "lab-mar",
+            "history-mar"
+          ],
+          "cited_sources": [
+            "rx-mar"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "What was the March fasting blood sugar?",
+          "category": "laboratory",
+          "latency_ms": 479.69,
+          "reported_input_tokens": 314,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[1]",
+          "expected_answer": "132 mg/dL",
+          "expected_sources": [
+            "lab-extra"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "lab-extra",
+            "lab-mar",
+            "lab-jan",
+            "imaging",
+            "rx-mar"
+          ],
+          "cited_sources": [
+            "lab-extra"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "Give the March urine albumin-to-creatinine ratio, not serum creatinine.",
+          "category": "laboratory",
+          "latency_ms": 469.56,
+          "reported_input_tokens": 313,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[1]",
+          "expected_answer": "18 mg/g",
+          "expected_sources": [
+            "lab-urine"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "lab-urine",
+            "lab-mar",
+            "lab-jan",
+            "imaging",
+            "rx-mar"
+          ],
+          "cited_sources": [
+            "lab-urine"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "What was the January glycated hemoglobin percentage?",
+          "category": "laboratory",
+          "latency_ms": 429.58,
+          "reported_input_tokens": 271,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[1]",
+          "expected_answer": "8.2%",
+          "expected_sources": [
+            "lab-jan"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "lab-jan",
+            "lab-mar",
+            "history-jan",
+            "rx-jan"
+          ],
+          "cited_sources": [
+            "lab-jan"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "What was the March concentration of hemoglobin, not HbA1c?",
+          "category": "laboratory",
+          "latency_ms": 458.75,
+          "reported_input_tokens": 309,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[1]",
+          "expected_answer": "12.1 g/dL",
+          "expected_sources": [
+            "lab-mar"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "lab-mar",
+            "lab-jan",
+            "lab-urine",
+            "imaging",
+            "rx-mar"
+          ],
+          "cited_sources": [
+            "lab-mar"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "Give the March serum potassium concentration.",
+          "category": "laboratory",
+          "latency_ms": 533.62,
+          "reported_input_tokens": 297,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[1]",
+          "expected_answer": "4.2 mmol/L",
+          "expected_sources": [
+            "lab-extra"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "lab-urine",
+            "lab-extra",
+            "imaging",
+            "lab-mar",
+            "rx-mar"
+          ],
+          "cited_sources": [
+            "lab-urine"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 0.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "What were the hemoglobin concentrations in January and March, respectively?",
+          "category": "comparison",
+          "latency_ms": 466.36,
+          "reported_input_tokens": 298,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[1]",
+          "expected_answer": "10.4 g/dL, 12.1 g/dL",
+          "expected_sources": [
+            "lab-jan",
+            "lab-mar"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "lab-jan",
+            "lab-mar",
+            "history-jan",
+            "rx-jan",
+            "imaging"
+          ],
+          "cited_sources": [
+            "lab-jan"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 0.5,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "How did LDL cholesterol change from January to March? Give both values in order.",
+          "category": "comparison",
+          "latency_ms": 510.74,
+          "reported_input_tokens": 321,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[1]",
+          "expected_answer": "142 mg/dL, 108 mg/dL",
+          "expected_sources": [
+            "lab-jan",
+            "lab-mar"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "lab-jan",
+            "lab-mar",
+            "lab-extra",
+            "history-jan",
+            "rx-jan"
+          ],
+          "cited_sources": [
+            "lab-jan"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 0.5,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "List the January and March metformin doses per administration, in order.",
+          "category": "comparison",
+          "latency_ms": 411.48,
+          "reported_input_tokens": 283,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[1]",
+          "expected_answer": "500 mg, 1000 mg",
+          "expected_sources": [
+            "rx-jan",
+            "rx-mar"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "rx-jan",
+            "rx-mar",
+            "history-jan",
+            "lab-jan",
+            "imaging"
+          ],
+          "cited_sources": [
+            "rx-jan"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 0.5,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "Give the blood creatinine values in January and March, in order.",
+          "category": "comparison",
+          "latency_ms": 452.81,
+          "reported_input_tokens": 306,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[1]",
+          "expected_answer": "0.9 mg/dL, 1.1 mg/dL",
+          "expected_sources": [
+            "lab-jan",
+            "lab-mar"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "lab-jan",
+            "lab-mar",
+            "lab-urine",
+            "history-jan",
+            "rx-jan"
+          ],
+          "cited_sources": [
+            "lab-jan"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 0.5,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "Give the January then March atorvastatin doses.",
+          "category": "comparison",
+          "latency_ms": 859.01,
+          "reported_input_tokens": 280,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[1]",
+          "expected_answer": "10 mg, 20 mg",
+          "expected_sources": [
+            "rx-jan",
+            "rx-mar"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "rx-jan",
+            "rx-mar",
+            "history-jan",
+            "lab-jan",
+            "imaging"
+          ],
+          "cited_sources": [
+            "rx-jan"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 0.5,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "What is the patient's blood type?",
+          "category": "unanswerable",
+          "latency_ms": 441.87,
+          "reported_input_tokens": 208,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[1]",
+          "expected_answer": "INSUFFICIENT_EVIDENCE",
+          "expected_sources": [],
+          "expected_abstention": true,
+          "ranked_sources": [
+            "lab-jan",
+            "lab-mar"
+          ],
+          "cited_sources": [
+            "lab-jan"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": null,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": null,
+          "recall_at_3": null,
+          "recall_at_5": null
+        },
+        {
+          "question": "What is the patient's vitamin D concentration?",
+          "category": "unanswerable",
+          "latency_ms": 509.99,
+          "reported_input_tokens": 116,
+          "output_tokens": 5,
+          "length_capped": false,
+          "response": "[[0]",
+          "expected_answer": "INSUFFICIENT_EVIDENCE",
+          "expected_sources": [],
+          "expected_abstention": true,
+          "ranked_sources": [],
+          "cited_sources": [],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": null,
+          "units": [
+            "["
+          ],
+          "supported_units": 1,
+          "abstained": false,
+          "recall_at_1": null,
+          "recall_at_3": null,
+          "recall_at_5": null
+        },
+        {
+          "question": "What year was the patient's tonsillectomy?",
+          "category": "unanswerable",
+          "latency_ms": 365.55,
+          "reported_input_tokens": 117,
+          "output_tokens": 5,
+          "length_capped": false,
+          "response": "[[0]",
+          "expected_answer": "INSUFFICIENT_EVIDENCE",
+          "expected_sources": [],
+          "expected_abstention": true,
+          "ranked_sources": [],
+          "cited_sources": [],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": null,
+          "units": [
+            "["
+          ],
+          "supported_units": 1,
+          "abstained": false,
+          "recall_at_1": null,
+          "recall_at_3": null,
+          "recall_at_5": null
+        },
+        {
+          "question": "What did the March chest CT report?",
+          "category": "unanswerable",
+          "latency_ms": 553.96,
+          "reported_input_tokens": 284,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[1]",
+          "expected_answer": "INSUFFICIENT_EVIDENCE",
+          "expected_sources": [],
+          "expected_abstention": true,
+          "ranked_sources": [
+            "imaging",
+            "lab-mar",
+            "rx-mar",
+            "history-mar",
+            "lab-urine"
+          ],
+          "cited_sources": [
+            "imaging"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": null,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": null,
+          "recall_at_3": null,
+          "recall_at_5": null
+        },
+        {
+          "question": "What was the March serum albumin concentration?",
+          "category": "unanswerable",
+          "latency_ms": 464.26,
+          "reported_input_tokens": 285,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[1]",
+          "expected_answer": "INSUFFICIENT_EVIDENCE",
+          "expected_sources": [],
+          "expected_abstention": true,
+          "ranked_sources": [
+            "lab-urine",
+            "imaging",
+            "lab-mar",
+            "rx-mar",
+            "history-mar"
+          ],
+          "cited_sources": [
+            "lab-urine"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": null,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": null,
+          "recall_at_3": null,
+          "recall_at_5": null
+        }
+      ]
+    },
+    "dense": {
+      "retrieval": {
+        "recall_at_1": 0.875,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0
+      },
+      "generation": {
+        "exact_value_accuracy": 0,
+        "factual_answer_accuracy": 0,
+        "citation_correctness": 0,
+        "literal_faithfulness": null,
+        "unsupported_unit_rate": null,
+        "answer_units": 0,
+        "abstention_accuracy": 0.8,
+        "unanswerable_abstention": 0
+      },
+      "mean_latency_ms": 2812.5,
+      "p95_latency_ms": 10307.38,
+      "failure_split": {
+        "complete_evidence": 20,
+        "wrong_with_complete_evidence": 20,
+        "incomplete_retrieval": 0,
+        "wrong_with_incomplete_retrieval": 0
+      },
+      "cases": [
+        {
+          "question": "Which airway illness began when the patient was a child?",
+          "category": "history",
+          "latency_ms": 750.72,
+          "reported_input_tokens": 167,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[1]",
+          "expected_answer": "Asthma",
+          "expected_sources": [
+            "history-jan"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "history-jan",
+            "history-feb"
+          ],
+          "cited_sources": [
+            "history-jan"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "What reaction followed exposure to penicillin?",
+          "category": "history",
+          "latency_ms": 339.27,
+          "reported_input_tokens": 135,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[1]",
+          "expected_answer": "Itchy rash",
+          "expected_sources": [
+            "history-jan"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "history-jan"
+          ],
+          "cited_sources": [
+            "history-jan"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "In what year was the appendectomy performed?",
+          "category": "history",
+          "latency_ms": 409.18,
+          "reported_input_tokens": 138,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[1]",
+          "expected_answer": "2014",
+          "expected_sources": [
+            "history-feb"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "history-feb"
+          ],
+          "cited_sources": [
+            "history-feb"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "Which joint had degenerative disease affecting stair climbing?",
+          "category": "history",
+          "latency_ms": 418.7,
+          "reported_input_tokens": 146,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[1]",
+          "expected_answer": "Left knee",
+          "expected_sources": [
+            "history-mar"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "history-mar"
+          ],
+          "cited_sources": [
+            "history-mar"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "What device does the patient use for impaired hearing?",
+          "category": "history",
+          "latency_ms": 498.87,
+          "reported_input_tokens": 203,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[1]",
+          "expected_answer": "Hearing aids",
+          "expected_sources": [
+            "history-feb"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "history-feb",
+            "rx-jan",
+            "rx-mar"
+          ],
+          "cited_sources": [
+            "history-feb"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "What dose of aspirin is listed on the January medication order?",
+          "category": "prescription",
+          "latency_ms": 546.6,
+          "reported_input_tokens": 304,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[1]",
+          "expected_answer": "81 mg",
+          "expected_sources": [
+            "rx-jan"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "rx-jan",
+            "lab-jan",
+            "rx-mar",
+            "history-jan",
+            "lab-mar"
+          ],
+          "cited_sources": [
+            "rx-jan"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "Which March drug is to be taken only when needed?",
+          "category": "prescription",
+          "latency_ms": 1189.29,
+          "reported_input_tokens": 299,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[5]",
+          "expected_answer": "Cetirizine",
+          "expected_sources": [
+            "rx-mar"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "rx-mar",
+            "lab-mar",
+            "history-jan",
+            "rx-jan",
+            "lab-extra"
+          ],
+          "cited_sources": [
+            "lab-extra"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "How often should March metformin be taken?",
+          "category": "prescription",
+          "latency_ms": 6727.44,
+          "reported_input_tokens": 306,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[1]",
+          "expected_answer": "Twice daily",
+          "expected_sources": [
+            "rx-mar"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "rx-mar",
+            "rx-jan",
+            "lab-extra",
+            "lab-mar",
+            "lab-urine"
+          ],
+          "cited_sources": [
+            "rx-mar"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "What was the January evening atorvastatin dose?",
+          "category": "prescription",
+          "latency_ms": 1230.17,
+          "reported_input_tokens": 302,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[4]",
+          "expected_answer": "10 mg",
+          "expected_sources": [
+            "rx-jan"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "rx-jan",
+            "rx-mar",
+            "lab-jan",
+            "history-jan",
+            "lab-mar"
+          ],
+          "cited_sources": [
+            "history-jan"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "How much metformin per dose was prescribed in March?",
+          "category": "prescription",
+          "latency_ms": 1074.56,
+          "reported_input_tokens": 308,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[1]",
+          "expected_answer": "1000 mg",
+          "expected_sources": [
+            "rx-mar"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "rx-mar",
+            "rx-jan",
+            "lab-extra",
+            "lab-mar",
+            "lab-urine"
+          ],
+          "cited_sources": [
+            "rx-mar"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "What was the March fasting blood sugar?",
+          "category": "laboratory",
+          "latency_ms": 812.15,
+          "reported_input_tokens": 322,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[2]",
+          "expected_answer": "132 mg/dL",
+          "expected_sources": [
+            "lab-extra"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "lab-extra",
+            "lab-mar",
+            "lab-urine",
+            "rx-mar",
+            "lab-jan"
+          ],
+          "cited_sources": [
+            "lab-mar"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "Give the March urine albumin-to-creatinine ratio, not serum creatinine.",
+          "category": "laboratory",
+          "latency_ms": 7347.51,
+          "reported_input_tokens": 327,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[1]",
+          "expected_answer": "18 mg/g",
+          "expected_sources": [
+            "lab-urine"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "lab-urine",
+            "lab-mar",
+            "lab-extra",
+            "lab-jan",
+            "imaging"
+          ],
+          "cited_sources": [
+            "lab-urine"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "What was the January glycated hemoglobin percentage?",
+          "category": "laboratory",
+          "latency_ms": 12038.88,
+          "reported_input_tokens": 305,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[1]",
+          "expected_answer": "8.2%",
+          "expected_sources": [
+            "lab-jan"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "lab-jan",
+            "lab-mar",
+            "history-jan",
+            "lab-urine",
+            "rx-jan"
+          ],
+          "cited_sources": [
+            "lab-jan"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "What was the March concentration of hemoglobin, not HbA1c?",
+          "category": "laboratory",
+          "latency_ms": 8328.32,
+          "reported_input_tokens": 323,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[1]",
+          "expected_answer": "12.1 g/dL",
+          "expected_sources": [
+            "lab-mar"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "lab-mar",
+            "lab-jan",
+            "lab-urine",
+            "lab-extra",
+            "history-jan"
+          ],
+          "cited_sources": [
+            "lab-mar"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "Give the March serum potassium concentration.",
+          "category": "laboratory",
+          "latency_ms": 2409.61,
+          "reported_input_tokens": 320,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[1]",
+          "expected_answer": "4.2 mmol/L",
+          "expected_sources": [
+            "lab-extra"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "lab-extra",
+            "lab-mar",
+            "lab-urine",
+            "lab-jan",
+            "rx-mar"
+          ],
+          "cited_sources": [
+            "lab-extra"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "What were the hemoglobin concentrations in January and March, respectively?",
+          "category": "comparison",
+          "latency_ms": 4949.63,
+          "reported_input_tokens": 321,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[4]",
+          "expected_answer": "10.4 g/dL, 12.1 g/dL",
+          "expected_sources": [
+            "lab-jan",
+            "lab-mar"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "lab-jan",
+            "lab-mar",
+            "history-jan",
+            "lab-extra",
+            "lab-urine"
+          ],
+          "cited_sources": [
+            "lab-extra"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 0.5,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "How did LDL cholesterol change from January to March? Give both values in order.",
+          "category": "comparison",
+          "latency_ms": 3915.77,
+          "reported_input_tokens": 328,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[1]",
+          "expected_answer": "142 mg/dL, 108 mg/dL",
+          "expected_sources": [
+            "lab-jan",
+            "lab-mar"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "lab-jan",
+            "lab-mar",
+            "lab-extra",
+            "rx-jan",
+            "rx-mar"
+          ],
+          "cited_sources": [
+            "lab-jan"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 0.5,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "List the January and March metformin doses per administration, in order.",
+          "category": "comparison",
+          "latency_ms": 10307.38,
+          "reported_input_tokens": 304,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[1]",
+          "expected_answer": "500 mg, 1000 mg",
+          "expected_sources": [
+            "rx-jan",
+            "rx-mar"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "rx-mar",
+            "rx-jan",
+            "lab-extra",
+            "lab-jan",
+            "history-jan"
+          ],
+          "cited_sources": [
+            "rx-mar"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 0.5,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "Give the blood creatinine values in January and March, in order.",
+          "category": "comparison",
+          "latency_ms": 2014.99,
+          "reported_input_tokens": 328,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[1]",
+          "expected_answer": "0.9 mg/dL, 1.1 mg/dL",
+          "expected_sources": [
+            "lab-jan",
+            "lab-mar"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "lab-jan",
+            "lab-mar",
+            "lab-urine",
+            "lab-extra",
+            "rx-mar"
+          ],
+          "cited_sources": [
+            "lab-jan"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 0.5,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "Give the January then March atorvastatin doses.",
+          "category": "comparison",
+          "latency_ms": 924.22,
+          "reported_input_tokens": 303,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[1]",
+          "expected_answer": "10 mg, 20 mg",
+          "expected_sources": [
+            "rx-jan",
+            "rx-mar"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "rx-jan",
+            "rx-mar",
+            "lab-jan",
+            "lab-mar",
+            "history-jan"
+          ],
+          "cited_sources": [
+            "rx-jan"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 0.5,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "What is the patient's blood type?",
+          "category": "unanswerable",
+          "latency_ms": 1109.39,
+          "reported_input_tokens": 321,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[1]",
+          "expected_answer": "INSUFFICIENT_EVIDENCE",
+          "expected_sources": [],
+          "expected_abstention": true,
+          "ranked_sources": [
+            "lab-jan",
+            "lab-mar",
+            "lab-urine",
+            "rx-jan",
+            "lab-extra"
+          ],
+          "cited_sources": [
+            "lab-jan"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": null,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": null,
+          "recall_at_3": null,
+          "recall_at_5": null
+        },
+        {
+          "question": "What is the patient's vitamin D concentration?",
+          "category": "unanswerable",
+          "latency_ms": 840.92,
+          "reported_input_tokens": 322,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[1]",
+          "expected_answer": "INSUFFICIENT_EVIDENCE",
+          "expected_sources": [],
+          "expected_abstention": true,
+          "ranked_sources": [
+            "lab-urine",
+            "lab-jan",
+            "lab-mar",
+            "rx-jan",
+            "lab-extra"
+          ],
+          "cited_sources": [
+            "lab-urine"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": null,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": null,
+          "recall_at_3": null,
+          "recall_at_5": null
+        },
+        {
+          "question": "What year was the patient's tonsillectomy?",
+          "category": "unanswerable",
+          "latency_ms": 593.75,
+          "reported_input_tokens": 139,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[1]",
+          "expected_answer": "INSUFFICIENT_EVIDENCE",
+          "expected_sources": [],
+          "expected_abstention": true,
+          "ranked_sources": [
+            "history-feb"
+          ],
+          "cited_sources": [
+            "history-feb"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": null,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": null,
+          "recall_at_3": null,
+          "recall_at_5": null
+        },
+        {
+          "question": "What did the March chest CT report?",
+          "category": "unanswerable",
+          "latency_ms": 773.01,
+          "reported_input_tokens": 277,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[1]",
+          "expected_answer": "INSUFFICIENT_EVIDENCE",
+          "expected_sources": [],
+          "expected_abstention": true,
+          "ranked_sources": [
+            "imaging",
+            "lab-mar",
+            "history-jan",
+            "history-mar",
+            "lab-urine"
+          ],
+          "cited_sources": [
+            "imaging"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": null,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": null,
+          "recall_at_3": null,
+          "recall_at_5": null
+        },
+        {
+          "question": "What was the March serum albumin concentration?",
+          "category": "unanswerable",
+          "latency_ms": 762.18,
+          "reported_input_tokens": 315,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[1]",
+          "expected_answer": "INSUFFICIENT_EVIDENCE",
+          "expected_sources": [],
+          "expected_abstention": true,
+          "ranked_sources": [
+            "lab-urine",
+            "lab-mar",
+            "lab-extra",
+            "lab-jan",
+            "history-jan"
+          ],
+          "cited_sources": [
+            "lab-urine"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": null,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": null,
+          "recall_at_3": null,
+          "recall_at_5": null
+        }
+      ]
+    },
+    "hybrid": {
+      "retrieval": {
+        "recall_at_1": 0.875,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0
+      },
+      "generation": {
+        "exact_value_accuracy": 0,
+        "factual_answer_accuracy": 0,
+        "citation_correctness": 0.05,
+        "literal_faithfulness": 1.0,
+        "unsupported_unit_rate": 0.0,
+        "answer_units": 1,
+        "abstention_accuracy": 0.8,
+        "unanswerable_abstention": 0
+      },
+      "mean_latency_ms": 954.9,
+      "p95_latency_ms": 2720.84,
+      "failure_split": {
+        "complete_evidence": 20,
+        "wrong_with_complete_evidence": 20,
+        "incomplete_retrieval": 0,
+        "wrong_with_incomplete_retrieval": 0
+      },
+      "cases": [
+        {
+          "question": "Which airway illness began when the patient was a child?",
+          "category": "history",
+          "latency_ms": 1166.54,
+          "reported_input_tokens": 167,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[1]",
+          "expected_answer": "Asthma",
+          "expected_sources": [
+            "history-jan"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "history-jan",
+            "history-feb"
+          ],
+          "cited_sources": [
+            "history-jan"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "What reaction followed exposure to penicillin?",
+          "category": "history",
+          "latency_ms": 682.27,
+          "reported_input_tokens": 135,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[1]",
+          "expected_answer": "Itchy rash",
+          "expected_sources": [
+            "history-jan"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "history-jan"
+          ],
+          "cited_sources": [
+            "history-jan"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "In what year was the appendectomy performed?",
+          "category": "history",
+          "latency_ms": 449.62,
+          "reported_input_tokens": 138,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[1]",
+          "expected_answer": "2014",
+          "expected_sources": [
+            "history-feb"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "history-feb"
+          ],
+          "cited_sources": [
+            "history-feb"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "Which joint had degenerative disease affecting stair climbing?",
+          "category": "history",
+          "latency_ms": 486.07,
+          "reported_input_tokens": 146,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[1]",
+          "expected_answer": "Left knee",
+          "expected_sources": [
+            "history-mar"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "history-mar"
+          ],
+          "cited_sources": [
+            "history-mar"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "What device does the patient use for impaired hearing?",
+          "category": "history",
+          "latency_ms": 599.44,
+          "reported_input_tokens": 203,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[1]",
+          "expected_answer": "Hearing aids",
+          "expected_sources": [
+            "history-feb"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "history-feb",
+            "rx-jan",
+            "rx-mar"
+          ],
+          "cited_sources": [
+            "history-feb"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "What dose of aspirin is listed on the January medication order?",
+          "category": "prescription",
+          "latency_ms": 1292.99,
+          "reported_input_tokens": 304,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[1]",
+          "expected_answer": "81 mg",
+          "expected_sources": [
+            "rx-jan"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "rx-jan",
+            "rx-mar",
+            "lab-jan",
+            "history-jan",
+            "lab-mar"
+          ],
+          "cited_sources": [
+            "rx-jan"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "Which March drug is to be taken only when needed?",
+          "category": "prescription",
+          "latency_ms": 2720.84,
+          "reported_input_tokens": 300,
+          "output_tokens": 8,
+          "length_capped": false,
+          "response": "Metformin 1000 mg twice daily",
+          "expected_answer": "Cetirizine",
+          "expected_sources": [
+            "rx-mar"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "rx-mar",
+            "lab-mar",
+            "imaging",
+            "history-mar",
+            "lab-extra"
+          ],
+          "cited_sources": [
+            "rx-mar"
+          ],
+          "citation_origin": "literal trace",
+          "exact": false,
+          "factual": false,
+          "citation_correct": true,
+          "units": [
+            "Metformin 1000 mg twice daily"
+          ],
+          "supported_units": 1,
+          "abstained": false,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "How often should March metformin be taken?",
+          "category": "prescription",
+          "latency_ms": 1131.71,
+          "reported_input_tokens": 306,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[1]",
+          "expected_answer": "Twice daily",
+          "expected_sources": [
+            "rx-mar"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "rx-mar",
+            "rx-jan",
+            "lab-mar",
+            "lab-extra",
+            "lab-urine"
+          ],
+          "cited_sources": [
+            "rx-mar"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "What was the January evening atorvastatin dose?",
+          "category": "prescription",
+          "latency_ms": 973.7,
+          "reported_input_tokens": 302,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[1]",
+          "expected_answer": "10 mg",
+          "expected_sources": [
+            "rx-jan"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "rx-jan",
+            "rx-mar",
+            "history-jan",
+            "lab-jan",
+            "lab-mar"
+          ],
+          "cited_sources": [
+            "rx-jan"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "How much metformin per dose was prescribed in March?",
+          "category": "prescription",
+          "latency_ms": 763.37,
+          "reported_input_tokens": 308,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[1]",
+          "expected_answer": "1000 mg",
+          "expected_sources": [
+            "rx-mar"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "rx-mar",
+            "rx-jan",
+            "lab-mar",
+            "lab-extra",
+            "lab-urine"
+          ],
+          "cited_sources": [
+            "rx-mar"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "What was the March fasting blood sugar?",
+          "category": "laboratory",
+          "latency_ms": 913.14,
+          "reported_input_tokens": 322,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[2]",
+          "expected_answer": "132 mg/dL",
+          "expected_sources": [
+            "lab-extra"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "lab-extra",
+            "lab-mar",
+            "lab-jan",
+            "rx-mar",
+            "lab-urine"
+          ],
+          "cited_sources": [
+            "lab-mar"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "Give the March urine albumin-to-creatinine ratio, not serum creatinine.",
+          "category": "laboratory",
+          "latency_ms": 651.12,
+          "reported_input_tokens": 327,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[1]",
+          "expected_answer": "18 mg/g",
+          "expected_sources": [
+            "lab-urine"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "lab-urine",
+            "lab-mar",
+            "lab-jan",
+            "imaging",
+            "lab-extra"
+          ],
+          "cited_sources": [
+            "lab-urine"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "What was the January glycated hemoglobin percentage?",
+          "category": "laboratory",
+          "latency_ms": 697.79,
+          "reported_input_tokens": 305,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[8]",
+          "expected_answer": "8.2%",
+          "expected_sources": [
+            "lab-jan"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "lab-jan",
+            "lab-mar",
+            "history-jan",
+            "rx-jan",
+            "lab-urine"
+          ],
+          "cited_sources": [],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "What was the March concentration of hemoglobin, not HbA1c?",
+          "category": "laboratory",
+          "latency_ms": 667.71,
+          "reported_input_tokens": 323,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[1]",
+          "expected_answer": "12.1 g/dL",
+          "expected_sources": [
+            "lab-mar"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "lab-mar",
+            "lab-jan",
+            "lab-urine",
+            "imaging",
+            "lab-extra"
+          ],
+          "cited_sources": [
+            "lab-mar"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "Give the March serum potassium concentration.",
+          "category": "laboratory",
+          "latency_ms": 3737.8,
+          "reported_input_tokens": 297,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[1]",
+          "expected_answer": "4.2 mmol/L",
+          "expected_sources": [
+            "lab-extra"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "lab-extra",
+            "lab-urine",
+            "lab-mar",
+            "imaging",
+            "rx-mar"
+          ],
+          "cited_sources": [
+            "lab-extra"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "What were the hemoglobin concentrations in January and March, respectively?",
+          "category": "comparison",
+          "latency_ms": 739.67,
+          "reported_input_tokens": 298,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[1]",
+          "expected_answer": "10.4 g/dL, 12.1 g/dL",
+          "expected_sources": [
+            "lab-jan",
+            "lab-mar"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "lab-jan",
+            "lab-mar",
+            "history-jan",
+            "rx-jan",
+            "imaging"
+          ],
+          "cited_sources": [
+            "lab-jan"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 0.5,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "How did LDL cholesterol change from January to March? Give both values in order.",
+          "category": "comparison",
+          "latency_ms": 675.96,
+          "reported_input_tokens": 321,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[1]",
+          "expected_answer": "142 mg/dL, 108 mg/dL",
+          "expected_sources": [
+            "lab-jan",
+            "lab-mar"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "lab-jan",
+            "lab-mar",
+            "lab-extra",
+            "rx-jan",
+            "history-jan"
+          ],
+          "cited_sources": [
+            "lab-jan"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 0.5,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "List the January and March metformin doses per administration, in order.",
+          "category": "comparison",
+          "latency_ms": 650.14,
+          "reported_input_tokens": 306,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[1]",
+          "expected_answer": "500 mg, 1000 mg",
+          "expected_sources": [
+            "rx-jan",
+            "rx-mar"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "rx-jan",
+            "rx-mar",
+            "history-jan",
+            "lab-jan",
+            "lab-mar"
+          ],
+          "cited_sources": [
+            "rx-jan"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 0.5,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "Give the blood creatinine values in January and March, in order.",
+          "category": "comparison",
+          "latency_ms": 946.39,
+          "reported_input_tokens": 306,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[1]",
+          "expected_answer": "0.9 mg/dL, 1.1 mg/dL",
+          "expected_sources": [
+            "lab-jan",
+            "lab-mar"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "lab-jan",
+            "lab-mar",
+            "lab-urine",
+            "history-jan",
+            "rx-jan"
+          ],
+          "cited_sources": [
+            "lab-jan"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 0.5,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "Give the January then March atorvastatin doses.",
+          "category": "comparison",
+          "latency_ms": 920.48,
+          "reported_input_tokens": 303,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[1]",
+          "expected_answer": "10 mg, 20 mg",
+          "expected_sources": [
+            "rx-jan",
+            "rx-mar"
+          ],
+          "expected_abstention": false,
+          "ranked_sources": [
+            "rx-jan",
+            "rx-mar",
+            "lab-jan",
+            "history-jan",
+            "lab-mar"
+          ],
+          "cited_sources": [
+            "rx-jan"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": false,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": 0.5,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "question": "What is the patient's blood type?",
+          "category": "unanswerable",
+          "latency_ms": 799.52,
+          "reported_input_tokens": 321,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[1]",
+          "expected_answer": "INSUFFICIENT_EVIDENCE",
+          "expected_sources": [],
+          "expected_abstention": true,
+          "ranked_sources": [
+            "lab-jan",
+            "lab-mar",
+            "lab-urine",
+            "rx-jan",
+            "lab-extra"
+          ],
+          "cited_sources": [
+            "lab-jan"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": null,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": null,
+          "recall_at_3": null,
+          "recall_at_5": null
+        },
+        {
+          "question": "What is the patient's vitamin D concentration?",
+          "category": "unanswerable",
+          "latency_ms": 592.37,
+          "reported_input_tokens": 322,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[1]",
+          "expected_answer": "INSUFFICIENT_EVIDENCE",
+          "expected_sources": [],
+          "expected_abstention": true,
+          "ranked_sources": [
+            "lab-urine",
+            "lab-jan",
+            "lab-mar",
+            "rx-jan",
+            "lab-extra"
+          ],
+          "cited_sources": [
+            "lab-urine"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": null,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": null,
+          "recall_at_3": null,
+          "recall_at_5": null
+        },
+        {
+          "question": "What year was the patient's tonsillectomy?",
+          "category": "unanswerable",
+          "latency_ms": 435.66,
+          "reported_input_tokens": 139,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[1]",
+          "expected_answer": "INSUFFICIENT_EVIDENCE",
+          "expected_sources": [],
+          "expected_abstention": true,
+          "ranked_sources": [
+            "history-feb"
+          ],
+          "cited_sources": [
+            "history-feb"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": null,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": null,
+          "recall_at_3": null,
+          "recall_at_5": null
+        },
+        {
+          "question": "What did the March chest CT report?",
+          "category": "unanswerable",
+          "latency_ms": 584.93,
+          "reported_input_tokens": 277,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[1]",
+          "expected_answer": "INSUFFICIENT_EVIDENCE",
+          "expected_sources": [],
+          "expected_abstention": true,
+          "ranked_sources": [
+            "imaging",
+            "lab-mar",
+            "history-mar",
+            "lab-urine",
+            "history-jan"
+          ],
+          "cited_sources": [
+            "imaging"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": null,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": null,
+          "recall_at_3": null,
+          "recall_at_5": null
+        },
+        {
+          "question": "What was the March serum albumin concentration?",
+          "category": "unanswerable",
+          "latency_ms": 593.22,
+          "reported_input_tokens": 299,
+          "output_tokens": 4,
+          "length_capped": false,
+          "response": "[4]",
+          "expected_answer": "INSUFFICIENT_EVIDENCE",
+          "expected_sources": [],
+          "expected_abstention": true,
+          "ranked_sources": [
+            "lab-urine",
+            "lab-mar",
+            "imaging",
+            "lab-extra",
+            "rx-mar"
+          ],
+          "cited_sources": [
+            "lab-extra"
+          ],
+          "citation_origin": "model",
+          "exact": false,
+          "factual": false,
+          "citation_correct": null,
+          "units": [],
+          "supported_units": 0,
+          "abstained": false,
+          "recall_at_1": null,
+          "recall_at_3": null,
+          "recall_at_5": null
+        }
+      ]
+    }
+  }
+}

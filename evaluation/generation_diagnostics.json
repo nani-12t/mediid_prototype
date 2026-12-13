@@ -1,0 +1,81 @@
+{
+  "baseline_sha256": "b76d94ab55515f95fe8f5886f0f444b647b358d0c1e01f6e8726a59f80a7d306",
+  "by_mode": {
+    "no_context": {
+      "min_input_tokens": 65,
+      "max_input_tokens": 79,
+      "input_over_512": 0,
+      "comparison_correct": 0,
+      "explicit_citations": 4,
+      "complete_evidence": 0,
+      "wrong_with_complete_evidence": 0,
+      "incomplete_retrieval": 0,
+      "wrong_with_incomplete_retrieval": 0
+    },
+    "bm25": {
+      "min_input_tokens": 68,
+      "max_input_tokens": 259,
+      "input_over_512": 0,
+      "comparison_correct": 0,
+      "explicit_citations": 1,
+      "complete_evidence": 18,
+      "wrong_with_complete_evidence": 16,
+      "incomplete_retrieval": 2,
+      "wrong_with_incomplete_retrieval": 2
+    },
+    "dense": {
+      "min_input_tokens": 85,
+      "max_input_tokens": 266,
+      "input_over_512": 0,
+      "comparison_correct": 0,
+      "explicit_citations": 0,
+      "complete_evidence": 20,
+      "wrong_with_complete_evidence": 16,
+      "incomplete_retrieval": 0,
+      "wrong_with_incomplete_retrieval": 0
+    },
+    "hybrid": {
+      "min_input_tokens": 85,
+      "max_input_tokens": 265,
+      "input_over_512": 0,
+      "comparison_correct": 0,
+      "explicit_citations": 0,
+      "complete_evidence": 20,
+      "wrong_with_complete_evidence": 16,
+      "incomplete_retrieval": 0,
+      "wrong_with_incomplete_retrieval": 0
+    }
+  },
+  "gold_only_probes": [
+    {
+      "question": "Which March drug is to be taken only when needed?",
+      "expected": "Cetirizine",
+      "original_output": "Atorvastatin",
+      "gold_only_output": "Atorvastatin"
+    },
+    {
+      "question": "What was the January evening atorvastatin dose?",
+      "expected": "10 mg",
+      "original_output": "108",
+      "gold_only_output": "10"
+    },
+    {
+      "question": "What was the March fasting blood sugar?",
+      "expected": "132 mg/dL",
+      "original_output": "132 mg/dL",
+      "gold_only_output": "138"
+    },
+    {
+      "question": "Give the March serum potassium concentration.",
+      "expected": "4.2 mmol/L",
+      "original_output": "139",
+      "gold_only_output": "139"
+    },
+    {
+      "question": "What were the hemoglobin concentrations in January and March, respectively?",
+      "expected": "10.4 g/dL, 12.1 g/dL",
+      "original_output": "108",
+      "gold_only_output": "142"
+    }
+  ]
+}

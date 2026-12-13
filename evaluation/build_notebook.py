@@ -91,6 +91,56 @@ for mode, result in results["configurations"].items():
 display(HTML("<table>" + "".join(rows) + "</table>"))"""),
         markdown("## Findings and limitations\nSynthetic, single-run benchmark. Literal evidence tracing is not a semantic entailment judge; citations are not proof of clinical correctness. Access checks measure the shared API authorization layer, not model behavior. The legacy extractive results remain separate. See DATASET.md and RESEARCH_REPORT.md for metric denominators and interpretation."),
     ]
+    notebook.cells.extend([
+        markdown("## Generation failure analysis\nThe original full benchmark and raw outputs are unchanged. Diagnostic replay measures the exact FLAN input lengths and tests selected examples with only gold passages."),
+        code("""study_dir = root / "evaluation"
+diagnosis = json.loads((study_dir / "generation_diagnostics.json").read_text(encoding="utf-8"))
+print(diagnosis["by_mode"])
+for probe in diagnosis["gold_only_probes"]:
+    print(probe)"""),
+        markdown("## Model selection\nThis 8 GB Intel i3 system has integrated graphics and an existing Ollama runtime. The comparison uses the 397 MB quantized Qwen2.5 0.5B Instruct model via loopback; no hosted provider is needed. FLAN-T5-small remains the default application option."),
+        markdown("## Prompt and context inspection\nThe comparison freezes one numbered-record prompt for both systems. Three out-of-corpus development smoke queries are recorded separately; the 25 existing prompts are a reused benchmark, not a blind test set."),
+        code("""from evaluation.generation_study import DEV, comparison_prompt, frozen_cases
+
+groups, _, fingerprint = frozen_cases()
+case, _, ranking = groups["hybrid"][15]
+print(comparison_prompt(case.question, [chunk.text for chunk in ranking]))
+print("Baseline artifact SHA-256:", fingerprint)"""),
+        markdown("## Stronger model inference\nRun a genuine Ollama generation on a separate development record, then exercise the application's existing evidence/citation gate."),
+        code("""import os
+from evaluation.generation_study import QWEN, qwen_raw
+from evaluation.evaluate import CHUNKS
+from app.rag import answer
+
+qwen = os.getenv("STUDY_OLLAMA_MODEL", QWEN)
+question, passages = DEV[0]
+print("Raw generation:", qwen_raw(qwen, comparison_prompt(question, passages)))
+with patch.dict(os.environ, {"LOCAL_LLM_BACKEND": "ollama", "LOCAL_LLM_MODEL": qwen, "LLM_API_KEY": ""}):
+    draft = answer("What was the hemoglobin result?", CHUNKS,
+                   {chunk.document_id: chunk.document_id + ".pdf" for chunk in CHUNKS},
+                   mode="bm25", generate=True)
+print("Application draft:", draft)
+assert draft["generation"] == "local-llm", "Live application integration did not generate a cited draft" """),
+        markdown("## Comparative research results\nThese files hold 100 scored model responses per system. Latency covers only generation with the frozen ranks; the previous report's retrieval-plus-generation latency is not directly comparable."),
+        code("""comparison = {
+    name: json.loads((study_dir / f"generation_{name}_results.json").read_text(encoding="utf-8"))
+    for name in ("transformers", "ollama")
+}
+assert all(run["baseline_sha256"] == fingerprint for run in comparison.values())
+for system, run in comparison.items():
+    for mode, data in run["configurations"].items():
+        print(system, mode, data["generation"], "mean/p95 ms:",
+              data["mean_latency_ms"], data["p95_latency_ms"], data["failure_split"])"""),
+        markdown("## Failure cases"),
+        code("""for system, run in comparison.items():
+    wrong = [row for row in run["configurations"]["hybrid"]["cases"]
+             if (row["expected_abstention"] and not row["abstained"])
+             or (not row["expected_abstention"] and not row["factual"])]
+    print(system, "hybrid failures:", len(wrong))
+    for row in wrong[:4]:
+        print(row["question"], "expected:", row["expected_answer"], "generated:", repr(row["response"]))"""),
+        markdown("## Research conclusions and limitations\nSee [the research report](RESEARCH_REPORT.md#controlled-model-comparison) for measured comparisons and attribution. This is a single CPU run with a reused synthetic benchmark and literal—not clinical—faithfulness scoring. Model, quantization, tokenizer, and serving stack differ; the study does not isolate model weights alone."),
+    ])
     path = Path(__file__).with_name("rag_and_ai.ipynb")
     nbf.write(notebook, path)
     return path

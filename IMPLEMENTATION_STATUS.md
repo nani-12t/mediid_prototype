@@ -16,6 +16,9 @@
 
 ## Verification and limitations
 
+- Local inference defaults to Transformers/FLAN-T5-small. An opt-in Ollama backend uses the loopback chat endpoint. Model name, local backend, context and output budgets, loopback origin, and timeout are independently configurable. Both local models use the existing citation gate and human approval; patient search and the appointment agent are unchanged.
+- The new generation study uses the exact saved ranks and unchanged gold cases from `a4b8cfd`; [the controlled comparison](evaluation/RESEARCH_REPORT.md#controlled-model-comparison) separates generation-only latency and failures from retrieval outcomes.
+
 - The original architecture and Git baseline `13a35da` are preserved. The demonstration and benchmark both use synthetic data. The authorization benchmark rolls back fixtures in the existing dedicated test database.
 - The optional LangGraph provider parser has automated response-validation and outage-fallback coverage through a mocked SDK; a live provider run and model comparison remain blocked by absent credentials.
 - The appointment graph only suggests backend-generated slots. The UI asks for confirmation before mutation; API endpoints validate actors, doctors and slots independently. PostgreSQL prevents double booking of a doctor's active slot.
