@@ -15,3 +15,15 @@ No original backend module is directly reusable because the original uses JavaSc
 The expanded benchmark reuses the prototype's own PDF processing, chunker, BM25, Chroma/dense ranking, rank fusion and model loader. No new original MEDIID component was copied for research or verification; corpus, gold keys and scoring are prototype-only.
 
 The modular delivery reviewed the original AuthContext, portal layout, and dashboard paths as architectural references. No code was copied in this phase; the React pages, FastAPI routers and evidence checks reorganize or extend this prototype. Licensing is pending owner approval.
+
+## Online consultation and marketplace adaptation
+
+Original MEDIID reference commit: ff1a2f04a3d1f9edc642c97b8700c77d22df2155. No original code files were copied. The adaptations below reuse workflow ideas only:
+
+| Original reference | Prototype adaptation |
+|---|---|
+| frontend/src/pages/patient/VideoConsult.jsx, backend/models/ConsultationSession.js | Doctor/specialty display and consultation concept. Prototype joins require the booked parties and time window; no original mock doctors, external imagery, or video implementation reused. |
+| frontend/src/pages/buyer/Dashboard.jsx, frontend/src/components/common/BuyerLayout.jsx | Separate researcher navigation and real record counts via the current PortalLayout and database-backed lists. |
+| frontend/src/pages/buyer/PostRequirement.jsx, frontend/src/pages/buyer/ViewSubmissions.jsx | Draft requirements, sample categories, and review workflows via FastAPI and SQLAlchemy rather than the legacy Buyer API. |
+| frontend/src/pages/patient/Marketplace.jsx, frontend/src/pages/hospital/Marketplace.jsx | Opportunity browsing and submission states; patient upload and hospital sharing were not reused. |
+| backend/models/marketplace/Buyer.js, Requirement.js, Submission.js, Message.js, backend/routes/marketplace.js | Profile, requirement and submission model concepts only. Messaging, MongoDB and legacy file handling were not ported. Independent review, owner queries, fixture-only snapshots, consent, grants and audited revocation replace the old state-update and data-sharing paths. |

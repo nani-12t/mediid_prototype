@@ -7,6 +7,8 @@ MEDIID is a research prototype for managing synthetic health records and testing
 - **Patient portal:** registration and sign-in, digital MEDIID with a QR code that encodes the patient identifier, document upload and evidence search, approved summaries, appointments, encounters, prescriptions, and vital-sign records.
 - **Doctor portal:** consultation-scoped patient access, clinical encounters and prescriptions, vital-sign recording, and review and approval of source-cited drafts. Appointment slots are server-validated; booking and cancellation require explicit confirmation.
 - **Document and research workflows:** extract text from PDFs, use OCR for scanned pages and images, retrieve patient-scoped evidence, and record synthetic evaluation results. The LangGraph appointment assistant proposes available slots; it cannot book or cancel on its own.
+- **Online consultations:** Book online or in-person. Private join authorization is verified separately from the record-sharing grant; the default lobby is a demo without video.
+- **Synthetic research portal:** Researchers post requirements, patients opt in with specific consent, and independent reviewers grant time-limited access to synthetic fixtures. Compensation is simulated. Manual model comparison and benchmark reruns never select a clinical patient.
 - **Experimental AI:** FLAN-T5-small is the default local generator for doctor drafts, and Qwen2.5 is an opt-in alternative. Patient evidence search defaults to extraction and allows optional validated generation. Generation is not automatic clinical decision-making.
 
 ## Technology stack
@@ -74,6 +76,6 @@ MEDIID is a synthetic-data prototype, not a deployed healthcare platform or a to
 
 [Setup guide](docs/SETUP_GUIDE.md) | [Demo walkthrough](docs/DEMO_WALKTHROUGH.md) | [Implementation status](docs/IMPLEMENTATION_STATUS.md) | [Reuse manifest](docs/REUSE_MANIFEST.md) | [Dataset protocol](docs/DATASET.md) | [Research report](docs/RESEARCH_REPORT.md) | [Executed notebook](notebooks/rag_and_ai.ipynb)
 
-[Consultation access policy](docs/CONSULTATION_ACCESS.md). A future booking or QR identifier does not authorize record access.
+[Consultation access policy](docs/CONSULTATION_ACCESS.md) | [Online consultation and synthetic research workflows](docs/RESEARCH_WORKFLOWS.md). A future booking or QR identifier does not authorize record access.
 
 **License pending.** No open-source license has been approved by the project owner.

@@ -18,7 +18,7 @@ On an existing installation, start the configured PostgreSQL service or local cl
 ## Startup and demo
 
 ```powershell
-# Fresh demo database only: bootstrap synthetic accounts.
+# Synthetic demo database only: idempotently create missing demo accounts.
 ./.venv311/Scripts/python.exe -m app.seed
 ./.venv311/Scripts/python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
@@ -30,7 +30,7 @@ Set-Location frontend
 npm.cmd run dev
 ```
 
-The portal is at http://127.0.0.1:5173 and API health at http://127.0.0.1:8000/api/health. Seeded synthetic accounts: `patient@prototype.test` and `doctor@prototype.test`, both with `PrototypeDemo!2026`. See [the demo walkthrough](DEMO_WALKTHROUGH.md).
+The portal is at http://127.0.0.1:5173 and API health at http://127.0.0.1:8000/api/health. Seeded synthetic accounts: `patient@prototype.test`, `doctor@prototype.test`, `researcher@prototype.test`, and `reviewer@prototype.test`, all with `PrototypeDemo!2026`. See [the demo walkthrough](DEMO_WALKTHROUGH.md).
 
 ## Models and notebook
 
@@ -48,3 +48,5 @@ The [notebook](../notebooks/rag_and_ai.ipynb) executes from a clean kernel, uses
 The [research report](RESEARCH_REPORT.md) specifies the dataset and inference conditions. Benchmark commands write JSON under the [results directory](../evaluation/results/); preserve the checked-in files by running new experiments in a separate disposable working copy or choosing a distinct output filename with `evaluation.benchmark.save` before writing. To repeat the small extractive evaluation without modifying any files, run `python -c "from evaluation.evaluate import run; print(run())"` using the project virtual environment.
 
 The GitHub workflow uses the model-free requirements-ci.lock and deselects tests marked models. It still uses real PostgreSQL and packaged OCR inference. Run the full local suite with the cached models to cover BGE, Chroma and FLAN. Optional scheduling intent uses APPOINTMENT_OLLAMA_MODEL; the model never executes a booking or cancellation.
+
+For online consultation gateway settings, local research model overrides, and running the independent reviewer workflow, see [online consultation and synthetic research](RESEARCH_WORKFLOWS.md). No video credentials are required for the default authenticated demo lobby.

@@ -27,3 +27,9 @@
 ## Modular architecture and stricter controls
 
 FastAPI initialization and migrations remain in the entry point; workflow handlers and request schemas are separate. React has role-guarded routes, an authentication context and reusable API calls. Existing data models and records are retained. See [consultation access](CONSULTATION_ACCESS.md) for the additive grant policy. Generated record answers are opt-in, literal source spans are validated, and rejected generated answers are represented as labeled excerpts or explicit abstention rather than approved clinical records.
+
+## Online consultation and synthetic research
+
+Appointments persist an online or in-person type and use an authenticated time-gated join; live video is not configured. The separate researcher and reviewer roles support requirement review, voluntary synthetic participation, revocable dataset grants, and simulated payments. Clinical document APIs do not authorize either role.
+
+Manual research evaluation, frozen benchmark archives, private experiment saving and background held-out reruns share the prototype retrieval and deterministic inference modules. Benchmark jobs are local to one server process; a restart does not resume them. Dataset retention bounds access, not automatic deletion of synthetic audit artifacts. See [workflow details](RESEARCH_WORKFLOWS.md).
